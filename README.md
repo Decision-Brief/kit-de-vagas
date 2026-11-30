@@ -6,6 +6,13 @@ Feito por Felipe Ribeiro, designer de produto e fundador do [Decision Brief](htt
 
 > **Atenção: use o Claude Code, não o chat.** No app do Claude, é a aba **Code**. Ou o terminal. No chat comum o kit não funciona.
 
+## Novidades (versão 0.6.0)
+
+- Cada vaga mostra se é **Remoto, Híbrido ou Presencial**.
+- Etiqueta para **vaga em inglês** ou que **pede inglês fluente**, e para **vaga afirmativa**. O kit pergunta uma vez se você quer vê-las ou escondê-las.
+
+Lista completa de todas as versões: [CHANGELOG](CHANGELOG.md). **Já instalou? [Veja como atualizar](#como-atualizar).**
+
 ## O que ele faz
 
 1. **Pergunta se você já tem um currículo.** É opcional. Se tiver, ele lê o arquivo, entende o que você procura (área, nível, tecnologias) e a busca já sai do seu tamanho. Se não tiver, você só escolhe a área.
@@ -86,6 +93,25 @@ Testado no **Mac**. Em Windows e Linux deve funcionar (o kit usa só o Node.js e
 ```
 
 A primeira execução leva uns 10 minutos (montar o perfil). Depois, `/vagas:inicio` abre um menu com 4 opções.
+
+## Como atualizar
+
+O Claude Code **não atualiza o kit sozinho**: abrir uma conversa nova não traz a versão nova. Quando sair uma versão, faça isto uma vez.
+
+1. **Abra um terminal** (no VS Code: menu **Terminal > Novo Terminal**) e cole **um comando de cada vez**:
+
+```
+claude plugin marketplace update kit-de-vagas
+```
+
+```
+claude plugin update vagas@kit-de-vagas
+```
+
+2. **Feche o Claude Code e abra de novo.** Sem isso a versão nova não passa a valer.
+3. **Confira a versão:** rode `claude plugin list` e procure `vagas@kit-de-vagas`. A versão mais nova está no topo do [CHANGELOG](CHANGELOG.md).
+
+Seus dados (perfil, vagas, candidaturas) ficam em `~/kit-de-vagas` e **não mudam** na atualização.
 
 ## Onde ficam os seus dados
 
