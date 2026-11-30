@@ -6,8 +6,9 @@ Feito por Felipe Ribeiro, designer de produto e fundador do [Decision Brief](htt
 
 > **Atenção: use o Claude Code, não o chat.** No app do Claude, é a aba **Code**. Ou o terminal. No chat comum o kit não funciona.
 
-## Novidades (versão 0.6.0)
+## Novidades (versão 0.6.1)
 
+- Quando você já viu todas as vagas do dia, o kit avisa com clareza ("volte amanhã") em vez de mostrar uma lista vazia.
 - Cada vaga mostra se é **Remoto, Híbrido ou Presencial**.
 - Etiqueta para **vaga em inglês** ou que **pede inglês fluente**, e para **vaga afirmativa**. O kit pergunta uma vez se você quer vê-las ou escondê-las.
 

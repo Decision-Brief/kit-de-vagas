@@ -976,3 +976,24 @@ test("FILTROS · modelo de trabalho, vaga em ingles e vaga afirmativa: tags, per
   assert.match(l2.pergunta, /1 afirmativa/);
   assert.equal(c.k("config-set", "ingles", "talvez").ok, false);
 });
+
+test("LISTA VAZIA · viu tudo e já leu hoje: diz 'volte amanhã', recomenda parar, e a página avisa no topo", () => {
+  const c = novaCasa();
+  c.k("config-set", "areas", "desenvolvimento");
+  semearVagas(c, 3);
+  c.k("abrir-lista");
+  const cfg = c.lerJson("config.json");
+  cfg.ultimaColeta = new Date().toISOString();
+  c.gravar("config.json", cfg);
+  const fim = c.k("abrir-lista").dado;
+  conferirTela("viu tudo hoje", fim);
+  assert.equal(fim.tela, "lista-vazia");
+  assert.match(fim.texto, /Você já viu todas as vagas de hoje\./);
+  assert.match(fim.texto, /volte amanhã/);
+  assert.deepEqual(fim.opcoes.map((o) => o.procedimento), ["sair", "rever-vagas", "buscar-de-novo", undefined]);
+  assert.equal(fim.opcoes.find((o) => o.recomendada).id, "sair");
+  const html = readFileSync(c.arq("vagas-de-hoje.html"), "utf8");
+  assert.match(html, /Você já viu todas as vagas de hoje\./);
+  assert.match(html, /você já viu as 3 que combinam/);
+  assert.match(html, /volte amanhã/);
+});

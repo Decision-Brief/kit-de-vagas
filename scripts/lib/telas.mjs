@@ -158,19 +158,25 @@ export async function abrirLista({ revisitar = false, abrirNavegador = true, cur
   const dadosPagina = { vagas: l.vagas, mais: l.mais ?? [], enviadas: l.enviadas ?? [], escondidas: l.escondidas ?? [], guardadas: l.guardadas ?? [], contagem: l.contagem ?? {}, filtros: l.filtros ?? cfg.filtros, lidas: l.lidas, combinam: l.combinam, comPerfil, data: dataBR(), atualizadaEm, mostrarApoio: (cfg.listasGeradas ?? 0) >= 3 };
   if (!l.vagas.length) {
     const vistas = l.jaMostradas ?? 0;
+    const lidaHoje = Boolean(cfg.ultimaColeta) && new Date(cfg.ultimaColeta).toDateString() === new Date().toDateString();
     let arquivoVazio = null;
-    if (nEsc || (l.guardadas?.length ?? 0)) { arquivoVazio = await escreverLista(dadosPagina); if (abrirNavegador) abrir(arquivoVazio); }
-    const esc = nEsc ? `\nEscondi ${nEsc} vaga${nEsc > 1 ? "s" : ""} (${textoEscondidas(l.contagem, l.filtros)}).${arquivoVazio ? ` Estão na página: ${arquivoVazio}` : ""}` : "";
+    if (nEsc || (l.guardadas?.length ?? 0) || vistas) { arquivoVazio = await escreverLista({ ...dadosPagina, todasVistas: vistas, lidaHoje }); if (abrirNavegador) abrir(arquivoVazio); }
+    const esc = nEsc ? `Escondi ${nEsc} vaga${nEsc > 1 ? "s" : ""} (${textoEscondidas(l.contagem, l.filtros)}).${arquivoVazio ? ` Estão na página: ${arquivoVazio}` : ""}` : "";
+    const quando = lidaHoje ? `Li as páginas de vagas hoje${atualizadaEm ? ` às ${atualizadaEm}` : ""}. As empresas publicam vagas novas ao longo dos dias: volte amanhã.` : "Posso ler as páginas de vagas de novo, para achar as publicadas depois.";
     return {
       tela: "lista-vazia",
-      texto: (vistas
-        ? `Você já viu todas as vagas que combinam com o que você procura agora (${vistas} já mostradas).\nPosso rever as já mostradas ou ler as páginas de vagas de novo, para achar as publicadas depois.`
-        : "Não achei vagas que combinem com o que você procura agora.\nPosso ler as páginas de vagas de novo, ajustar o que você procura ou avaliar uma vaga que você colar.") + esc,
+      texto: [
+        vistas ? "Você já viu todas as vagas de hoje." : "Não achei vagas que combinem com o que você procura agora.",
+        vistas ? `As ${vistas} que combinam com você já passaram pela sua lista.` : "",
+        vistas || lidaHoje ? quando : "Posso ler as páginas de vagas de novo, ajustar o que você procura ou avaliar uma vaga que você colar.",
+        esc,
+      ].filter(Boolean).join("\n"),
       opcoes: [
+        ...(vistas && lidaHoje ? [op("sair", "Por hoje é só, volto amanhã", { recomendada: true, procedimento: "sair" })] : []),
         ...(vistas ? [op("rever", "Rever as já mostradas", { procedimento: "rever-vagas" })] : []),
-        op("buscar", "Buscar vagas de novo", { recomendada: true, procedimento: "buscar-de-novo" }),
+        op("buscar", "Buscar vagas de novo", { recomendada: !(vistas && lidaHoje), procedimento: "buscar-de-novo" }),
         op("menu", "Voltar ao menu"),
-      ],
+      ].slice(0, 4),
     };
   }
   const arquivo = await escreverLista(dadosPagina);

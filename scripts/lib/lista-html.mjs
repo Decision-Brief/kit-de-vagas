@@ -156,7 +156,7 @@ function falhou(){var r=document.createRange();r.selectNodeContents(box);var s=w
 try{navigator.clipboard.writeText(txt).then(feito,falhou)}catch(e){falhou()}})
 })();`;
 
-export function htmlLista({ vagas, mais = [], enviadas = [], escondidas = [], guardadas = [], contagem = {}, filtros = { diasVisiveis: 30, diasMaximo: 60 }, lidas, combinam, comPerfil, data, atualizadaEm = null, mostrarApoio = false }) {
+export function htmlLista({ vagas, mais = [], enviadas = [], escondidas = [], guardadas = [], contagem = {}, filtros = { diasVisiveis: 30, diasMaximo: 60 }, lidas, combinam, comPerfil, data, atualizadaEm = null, mostrarApoio = false, todasVistas = 0, lidaHoje = false }) {
   const base = vagas.length;
   const cards = vagas.map((v, i) => {
     const dias = idadeDias(v.publicadoEm);
@@ -182,12 +182,14 @@ export function htmlLista({ vagas, mais = [], enviadas = [], escondidas = [], gu
   }).join("\n");
   const nEsc = escondidas.length;
   const aviso = nEsc ? `<p class="note"><b>Escondi ${nEsc} vaga${nEsc > 1 ? "s" : ""}:</b> ${escHtml(textoEscondidas(contagem, filtros))}. Estão no fim da página, em "Escondidas".</p>` : "";
+  const tudoVisto = !base && todasVistas > 0;
+  const avisoVistas = tudoVisto ? `<p class="note"><b>Você já viu todas as vagas de hoje.</b> As ${todasVistas} que combinam com você já passaram por aqui.${lidaHoje ? " As empresas publicam vagas novas ao longo dos dias: volte amanhã." : ""}</p>` : "";
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vagas de hoje · Kit de Vagas</title><style>${CSS}</style></head>
 <body><main>
 <h1>Vagas de hoje</h1>
-<p class="meta">${lidas} vagas lidas · ${combinam} combinam ${comPerfil ? "com você" : "com o que você procura"} · ${escHtml(data)}${atualizadaEm ? ` · lidas às ${escHtml(atualizadaEm)}` : ""}</p>
-${aviso}
+<p class="meta">${lidas} vagas lidas · ${tudoVisto ? `você já viu as ${todasVistas} que combinam` : `${combinam} combinam ${comPerfil ? "com você" : "com o que você procura"}`} · ${escHtml(data)}${atualizadaEm ? ` · lidas às ${escHtml(atualizadaEm)}` : ""}</p>
+${avisoVistas}${aviso}
 <ol class="jobs">
 ${cards}
 </ol>

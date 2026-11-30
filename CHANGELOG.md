@@ -2,6 +2,11 @@
 
 A versão mais nova fica no topo. Para atualizar, veja [Como atualizar](README.md#como-atualizar).
 
+## 0.6.1 (30/11/2026)
+
+- **Quando você já viu todas as vagas do dia**, o kit diz isso com clareza: "Você já viu todas as vagas de hoje", conta quantas combinavam com você, informa a hora em que leu as páginas e avisa que as empresas publicam vagas novas ao longo dos dias, então vale voltar amanhã. A opção recomendada passa a ser "Por hoje é só, volto amanhã" (buscar de novo deixa de ser a sugestão quando você acabou de buscar).
+- **A página também avisa**, no topo: antes aparecia só "0 combinam com você" e blocos recolhidos.
+
 ## 0.6.0 (30/11/2026)
 
 - **Etiqueta de modelo de trabalho** em cada vaga: Remoto, Híbrido ou Presencial. Quando a vaga tem cidade mas o texto não diz o modelo, aparece "Presencial ou híbrido".
