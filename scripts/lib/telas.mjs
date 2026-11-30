@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { CASA, acharPorCurto, carregarConfig, carregarPerfil, carregarVagas, diasEntre, hoje, idAleatorio, salvarConfig } from "./casa.mjs";
 import { AREAS } from "./pontuar.mjs";
 import { resumoPerfil } from "./perfil.mjs";
-import { DIAS_PARADA, candidaturas, compararVagas, limparRanks, listar, marcarMostradas, vagasPorCurto } from "./vagas.mjs";
+import { DIAS_PARADA, candidaturas, compararVagas, limparRanks, listar, marcarMostradas, perguntaDeFiltroPendente, vagasPorCurto } from "./vagas.mjs";
 import { telaGupyPerfil, telaMostradas, telaRevisao } from "./acompanhar.mjs";
 import { DIAS_AVISO, REPO_URL, abrir, escreverCandidaturas, escreverLista, idadeDias, textoEscondidas, textoIdade } from "./lista-html.mjs";
 
@@ -111,12 +111,37 @@ export async function telaPresencial() {
   };
 }
 
+export function telaIngles() {
+  return {
+    tela: "ingles",
+    texto: "Algumas vagas estão escritas em inglês, em geral de empresas de fora.\nVocê quer ver essas vagas?",
+    opcoes: [
+      op("esconder", "Esconder as vagas em inglês", { recomendada: true, comando: "config-set ingles esconder", procedimento: "definir-filtro" }),
+      op("mostrar", "Mostrar as vagas em inglês", { comando: "config-set ingles mostrar", procedimento: "definir-filtro" }),
+    ],
+  };
+}
+
+export function telaAfirmativas() {
+  return {
+    tela: "afirmativas",
+    texto: "Algumas vagas são afirmativas: feitas para mulheres, pessoas negras, PcD, LGBTQIA+ ou outro grupo.\nQuer ver essas vagas?",
+    opcoes: [
+      op("mostrar", "Mostrar todas", { recomendada: true, comando: "config-set afirmativas mostrar", procedimento: "definir-filtro" }),
+      op("esconder", "Esconder as afirmativas (não sou do grupo)", { comando: "config-set afirmativas esconder", procedimento: "definir-filtro" }),
+    ],
+  };
+}
+
 export async function abrirLista({ revisitar = false, abrirNavegador = true, curtos = null } = {}) {
   const perfil = await carregarPerfil();
   const r = resumoPerfil(perfil);
   const comPerfil = r.confirmados + r.pendentes > 0;
   const cfg0 = await carregarConfig();
   if (!curtos && cfg0.presencial.alcance === null) return telaPresencial();
+  const pendente = curtos ? null : await perguntaDeFiltroPendente();
+  if (pendente === "ingles") return telaIngles();
+  if (pendente === "afirmativas") return telaAfirmativas();
   let l;
   if (curtos) {
     const vagas = await vagasPorCurto(curtos);

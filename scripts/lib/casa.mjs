@@ -43,6 +43,9 @@ export const CONFIG_PADRAO = {
   filtros: { diasVisiveis: 30, diasMaximo: 60 },
   // cargos vizinhos que a pessoa nao quer ver (null = o padrao da area)
   evitar: null,
+  // vagas escritas em ingles e vagas afirmativas: null (ainda nao perguntado), "mostrar" ou "esconder"
+  ingles: null,
+  afirmativas: null,
   listasGeradas: 0,
 };
 

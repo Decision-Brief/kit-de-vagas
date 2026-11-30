@@ -14,7 +14,7 @@ import {
 } from "./lib/acompanhar.mjs";
 import { lerPdf } from "./lib/pdf.mjs";
 import {
-  abrirLista, estado, feedbackProxima, feedbackRegistrar, telaCandidaturas, telaComparar, telaEntendi, telaFatosLote, telaPresencial, telaSoOlhar, telaVaga,
+  abrirLista, estado, feedbackProxima, feedbackRegistrar, telaCandidaturas, telaComparar, telaEntendi, telaFatosLote, telaAfirmativas, telaIngles, telaPresencial, telaSoOlhar, telaVaga,
 } from "./lib/telas.mjs";
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -103,13 +103,16 @@ const COMANDOS = {
       const [a, b] = valor.split(/[,\s]+/).map(Number);
       if (![a, b].every(Number.isInteger) || a < 7 || b < a || b > 365) throw new Error("Use: config-set dias <visiveis> <maximo>, por exemplo 30 60 (no minimo 7, e o maximo nao pode ser menor).");
       c.filtros = { diasVisiveis: a, diasMaximo: b };
+    } else if (chave === "ingles" || chave === "afirmativas") {
+      if (!["mostrar", "esconder"].includes(norm)) throw new Error(`Use: config-set ${chave} mostrar ou esconder.`);
+      c[chave] = norm;
     } else if (chave === "evitar") {
       c.evitar = norm === "padrao" ? null : norm === "nenhum" ? [] : valor.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 20);
     } else {
-      throw new Error("Chaves validas: areas, nivel, local, palavras, gupy, presencial, cidade, dias, evitar, feedback.");
+      throw new Error("Chaves validas: areas, nivel, local, palavras, gupy, presencial, cidade, dias, evitar, ingles, afirmativas, feedback.");
     }
     // Mudar o que se ve da lista nao exige ler as paginas de vagas de novo; mudar o que se procura exige.
-    if (!["presencial", "cidade", "dias", "evitar"].includes(chave)) c.ultimaColeta = null;
+    if (!["presencial", "cidade", "dias", "evitar", "ingles", "afirmativas"].includes(chave)) c.ultimaColeta = null;
     await salvarConfig(c);
     saida(chave === "presencial" ? { ...c, precisaCidade: ["cidade", "estado"].includes(c.presencial.alcance) && !c.presencial.cidade } : c);
   },
@@ -121,7 +124,7 @@ const COMANDOS = {
   async "perfil-resumo"() {
     const p = await carregarPerfil();
     const c = await carregarConfig();
-    saida({ ...resumoPerfil(p), busca: { areas: c.areas, nivel: c.nivel, local: c.local, gupy: c.fontes.gupy, palavras: c.palavrasChave, presencial: c.presencial, dias: c.filtros, evitar: cargosEvitados(c) }, contato: p.contato, fatos: p.fatos.filter((f) => !f.rejeitado).map((f) => ({ id: f.id, tipo: f.tipo, empresa: f.empresa, texto: f.texto, confirmado: f.confirmado })) });
+    saida({ ...resumoPerfil(p), busca: { areas: c.areas, nivel: c.nivel, local: c.local, gupy: c.fontes.gupy, palavras: c.palavrasChave, presencial: c.presencial, dias: c.filtros, evitar: cargosEvitados(c), ingles: c.ingles, afirmativas: c.afirmativas }, contato: p.contato, fatos: p.fatos.filter((f) => !f.rejeitado).map((f) => ({ id: f.id, tipo: f.tipo, empresa: f.empresa, texto: f.texto, confirmado: f.confirmado })) });
   },
   async "fato-propor"() {
     saida({ propostos: (await proporFatos(await lerJsonStdin())).map((f) => f.id) });
@@ -157,6 +160,12 @@ const COMANDOS = {
   },
   async "tela-presencial"() {
     saida(await telaPresencial());
+  },
+  async "tela-ingles"() {
+    saida(telaIngles());
+  },
+  async "tela-afirmativas"() {
+    saida(telaAfirmativas());
   },
   async "aplicar-marcacoes"() {
     saida(await aplicarMarcacoes(await lerStdin()));

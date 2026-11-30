@@ -94,15 +94,24 @@ footer{color:var(--soft);font-size:13px;margin-top:20px}
 `;
 
 export const REPO_URL = "https://github.com/Decision-Brief/kit-de-vagas";
-const ROTULO_MOTIVO = { recolhida: "Mais antiga", antiga: "Muito antiga", cidade: "Outra cidade", cargo: "Outro cargo", teste: "Anúncio de teste" };
+const ROTULO_MOTIVO = { recolhida: "Mais antiga", antiga: "Muito antiga", cidade: "Outra cidade", cargo: "Outro cargo", afirmativa: "Vaga afirmativa", ingles: "Em inglês", teste: "Anúncio de teste" };
 
 export const textoEscondidas = (c, f) => [
   c.antiga ? `${c.antiga} com mais de ${f.diasMaximo} dias` : "",
   c.recolhida ? `${c.recolhida} de ${f.diasVisiveis + 1} a ${f.diasMaximo} dias` : "",
   c.cidade ? `${c.cidade} em outra cidade` : "",
   c.cargo ? `${c.cargo} de outro cargo` : "",
+  c.afirmativa ? `${c.afirmativa} afirmativa${c.afirmativa > 1 ? "s" : ""}` : "",
+  c.ingles ? `${c.ingles} em inglês` : "",
   c.teste ? `${c.teste} anúncio${c.teste > 1 ? "s" : ""} de teste` : "",
 ].filter(Boolean).join(", ");
+
+const ROTULO_MODELO = { remoto: "Remoto", hibrido: "Híbrido", presencial: "Presencial", "presencial-ou-hibrido": "Presencial ou híbrido" };
+const tagsDe = (v) => [
+  v.modelo ? `<span class="chip">${ROTULO_MODELO[v.modelo]}</span>` : "",
+  v.emIngles ? `<span class="chip warn">Vaga em inglês</span>` : v.pedeIngles ? `<span class="chip warn">Pede inglês fluente</span>` : "",
+  v.afirmativa ? `<span class="chip warn">Vaga afirmativa</span>` : "",
+];
 
 // Botoes de marcacao: o estado fica so no navegador da pessoa e vira um resumo que ela cola no chat.
 const acoes = (v) => {
@@ -155,6 +164,7 @@ export function htmlLista({ vagas, mais = [], enviadas = [], escondidas = [], gu
     const link = linkSeguro(v.url);
     const chips = [
       `<span class="chip nota">Nota ${v.score}</span>`,
+      ...tagsDe(v),
       v.rank ? `<span class="chip nota">Combina nº ${v.rank}</span>` : "",
       ...(v.combinaCom ?? []).slice(0, 4).map((k) => `<span class="chip">${escHtml(k)}</span>`),
       v.mesmaEmpresa ? `<span class="chip warn">Você já enviou ${v.mesmaEmpresa === 1 ? "outra vaga" : `${v.mesmaEmpresa} vagas`} nesta empresa</span>` : "",
@@ -240,7 +250,7 @@ function blocoMais(mais, base) {
   const itens = mais.map((v, i) => {
     const link = linkSeguro(v.url);
     const dias = idadeDias(v.publicadoEm);
-    const aviso = v.mesmaEmpresa ? ` · <span class="chip warn">Você já enviou ${v.mesmaEmpresa === 1 ? "outra vaga" : `${v.mesmaEmpresa} vagas`} nesta empresa</span>` : "";
+    const aviso = [...tagsDe(v), v.mesmaEmpresa ? `<span class="chip warn">Você já enviou ${v.mesmaEmpresa === 1 ? "outra vaga" : `${v.mesmaEmpresa} vagas`} nesta empresa</span>` : ""].filter(Boolean).map((t) => ` · ${t}`).join("");
     return `<li ${dadosDe(v)}><div><b>${base + i + 1}. ${escHtml(v.titulo)}</b><br><span class="sub">${escHtml(v.empresa)} · ${escHtml(v.local || "local não informado")} · ${escHtml(textoIdade(dias))} · nota ${v.score}</span>${aviso}</div>${link ? `<a href="${escHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vaga ${base + i + 1}: ${escHtml(v.titulo)}, ${escHtml(v.empresa)} (abre em outra aba)">Abrir vaga ↗</a>` : ""}${acoes(v)}</li>`;
   }).join("\n");
   return `<details class="mais"><summary>Ver mais ${mais.length} vaga${mais.length > 1 ? "s" : ""} que combinam</summary>

@@ -129,7 +129,7 @@ const escapaRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const UFS = AREAS.comum.ufs;
 const reRemoto = new RegExp(AREAS.comum.localRemoto, "i");
 export const ALCANCES = ["remoto", "cidade", "estado", "brasil"];
-export const MOTIVOS_ESCONDIDA = ["recolhida", "cidade", "cargo", "teste", "antiga"];
+export const MOTIVOS_ESCONDIDA = ["recolhida", "cidade", "cargo", "afirmativa", "ingles", "teste", "antiga"];
 
 export const ehRemota = (v) => v.remoto === true || reRemoto.test(norm(v.local ?? "")) || reRemoto.test(norm(v.titulo ?? ""));
 
@@ -166,6 +166,46 @@ const reTesteTitulo = /uso exclusivo|\bpoc\b|\(copia\)|vagas? de teste|\[teste\]
 const reTesteEmpresa = /\btestes?\b/;
 export const ehAnuncioDeTeste = (v) => reTesteTitulo.test(norm(v.titulo ?? "")) || reTesteEmpresa.test(norm(v.empresa ?? ""));
 
+// ---------- modelo de trabalho, idioma e vagas afirmativas ----------
+const reHibrido = /hibrid|hybrid/;
+const rePresencial = /\bpresencial\b|on-?site|in-?office/;
+// "remoto" | "hibrido" | "presencial" | "presencial-ou-hibrido" (tem lugar, mas o texto nao diz) | null (sem informacao)
+export function modeloDe(v) {
+  if (ehRemota(v)) return "remoto";
+  const t = norm(`${v.titulo ?? ""} ${v.local ?? ""} ${String(v.descricao ?? "").slice(0, 3000)}`);
+  if (reHibrido.test(t)) return "hibrido";
+  if (rePresencial.test(t)) return "presencial";
+  const loc = norm(v.local ?? "").trim();
+  return loc && !/^(brasil|brazil)$/.test(loc) ? "presencial-ou-hibrido" : null;
+}
+
+// Vaga escrita em ingles: o texto inteiro, nao so o cargo ("Product Designer" em vaga brasileira nao conta).
+const reEn = /\b(the|and|with|you|your|we|our|for|will|are|have|experience|team|ability|skills|work)\b/g;
+const rePt = /\b(de|que|para|com|uma|voce|nos|em|os|as|dos|vaga|experiencia|equipe|trabalho|ser|sua|seu)\b/g;
+export function escritaEmIngles(v) {
+  const d = norm(v.descricao ?? "");
+  if (d.length < 200) return false;
+  const en = (d.match(reEn) ?? []).length;
+  const pt = (d.match(rePt) ?? []).length;
+  return en >= 15 && en > pt * 2;
+}
+const rePedeIngles = /ingles (fluente|avancado)|fluencia em ingles|fluent english|english fluency|advanced english|proficien\w+ in english|business (level )?english|native english/;
+export const pedeInglesFluente = (v) => rePedeIngles.test(norm(v.descricao ?? ""));
+
+// Vaga feita para um grupo (mulheres, pessoas negras, PcD, LGBTQIA+...). "Vaga tambem para PcD" e inclusiva e nao entra.
+const reAfirmativa = /afirmativ|exclusiv[ao]s? (para|a) (mulheres|pessoas (negras|pretas|trans|com deficiencia|lgbt)|pcd|negros|pretos|lgbt)|(somente|apenas|so) (para )?(mulheres|pcd|pessoas negras|pessoas trans)|vaga (para|de) (mulheres|pcd|pessoas (negras|pretas|trans|com deficiencia))|pretos e pardos|50\+/;
+export const ehAfirmativa = (v) => reAfirmativa.test(norm(`${v.titulo ?? ""} ${String(v.descricao ?? "").slice(0, 400)}`));
+
+// Qual pergunta de filtro falta fazer? So aparece quando a lista tem vagas desse tipo.
+export async function perguntaDeFiltroPendente() {
+  const config = await carregarConfig();
+  const estado = await carregarVagas();
+  const novas = Object.values(estado.vagas).filter((v) => v.ativa && v.status === "novo" && v.score >= 45 && !v.mostradaEm);
+  if (config.ingles == null && novas.some(escritaEmIngles)) return "ingles";
+  if (config.afirmativas == null && novas.some(ehAfirmativa)) return "afirmativas";
+  return null;
+}
+
 export function cargosEvitados(config) {
   if (Array.isArray(config.evitar)) return config.evitar;
   return [...new Set((config.areas ?? []).flatMap((a) => AREAS.areas[a]?.evitarPadrao ?? []))];
@@ -176,6 +216,8 @@ export function classificar(v, config) {
   const t = norm(v.titulo ?? "");
   if (ehAnuncioDeTeste(v)) return "teste";
   if (cargosEvitados(config).some((x) => x && t.includes(norm(x)))) return "cargo";
+  if (config.afirmativas === "esconder" && ehAfirmativa(v)) return "afirmativa";
+  if (config.ingles === "esconder" && escritaEmIngles(v)) return "ingles";
   if (!noAlcance(v, config.presencial)) return "cidade";
   const dias = v.publicadoEm ? diasEntre(v.publicadoEm) : null;
   if (dias !== null && dias > config.filtros.diasMaximo) return "antiga";
@@ -226,6 +268,7 @@ function itemDe(v, config) {
     curto: v.curto, empresa: v.empresa, titulo: v.titulo, local: v.local, score: v.score, faixa: v.faixa,
     fonte: v.fonte, url: v.url, flags: v.flags, publicadoEm: v.publicadoEm ?? null, rank: v.rank ?? null,
     avaliacao: v.avaliacao ?? null, combinaCom: combinaCom(v, config.palavrasChave),
+    modelo: modeloDe(v), pedeIngles: pedeInglesFluente(v), emIngles: escritaEmIngles(v), afirmativa: ehAfirmativa(v),
   };
 }
 

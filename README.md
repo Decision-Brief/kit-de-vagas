@@ -18,6 +18,8 @@ Feito por Felipe Ribeiro, designer de produto e fundador do [Decision Brief](htt
 
 - **Vagas antigas ficam de fora.** Por padrão a vaga aparece até 30 dias depois de publicada; de 31 a 60 dias ela fica escondida, e depois de 60 também. Nada some em silêncio: a página diz quantas foram escondidas e por quê, e você pode abri-las.
 - **Presencial e híbrido só perto de você.** O kit pergunta uma vez se você aceita só remoto, a sua cidade, o seu estado ou qualquer lugar do Brasil. Vaga remota aparece sempre.
+- **Cada vaga mostra o modelo de trabalho.** Uma etiqueta diz se é Remoto, Híbrido ou Presencial, e outra avisa quando a vaga está em inglês ou pede inglês fluente.
+- **Vagas em inglês e vagas afirmativas: você decide.** Quando a lista tem vagas desse tipo, o kit pergunta uma vez se você quer vê-las ou escondê-las. Escondidas, ficam no fim da página, com o motivo.
 - **Cargos vizinhos ficam escondidos.** No design, por exemplo, UX Writer, Content Designer e UX Research. Você muda isso em "Ver ou ajustar meu perfil".
 - **Você vê o que já abriu e o que já enviou.** "Abrir vaga" registra "você abriu em dd/mm" na própria página.
 

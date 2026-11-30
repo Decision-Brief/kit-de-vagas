@@ -937,3 +937,42 @@ test("FILTROS · anuncios de teste da propria empresa ficam escondidos; cargo de
   assert.match(l.pergunta, /3 anúncios de teste/);
   assert.match(readFileSync(c.arq("vagas-de-hoje.html"), "utf8"), /Anúncio de teste/);
 });
+
+test("FILTROS · modelo de trabalho, vaga em ingles e vaga afirmativa: tags, pergunta uma vez so, e a pessoa decide", () => {
+  const c = proprios(novaCasa());
+  c.k("config-set", "areas", "desenvolvimento");
+  c.k("config-set", "presencial", "brasil");
+  const EN = "We are looking for a Senior Backend Engineer to join our team. You will work with Go and Kafka. The ability to work with our team and your skills for the role are important. We offer experience with the best tools for you and we will support your work. ".repeat(2);
+  const t = [
+    { titulo: "Engenheiro Backend", empresa: "Empresa Boa", local: "Remoto", remoto: true },
+    { titulo: "Backend Pleno", empresa: "Empresa Hibrida", local: "São Paulo, SP", descricao: "Modelo híbrido, três dias no escritório. Trabalhamos com Go e Kafka para uma vaga de backend. ".padEnd(150, "x") },
+    { titulo: "Backend Senior", empresa: "Empresa Global", local: "Anywhere", remoto: true, descricao: EN },
+    { titulo: "Vaga Afirmativa para Mulheres - Backend", empresa: "Empresa Afirmativa", local: "São Paulo, SP" },
+    { titulo: "Backend Pleno", empresa: "Empresa Inclusiva", local: "São Paulo, SP", descricao: "Vaga também para PcD. Trabalhamos com Go e Kafka na equipe de pagamentos para você. ".padEnd(150, "x") },
+    { titulo: "Backend Pleno", empresa: "Empresa Fluente", local: "São Paulo, SP", descricao: "Pedimos inglês fluente para falar com o time de fora. Trabalhamos com Go e Kafka. ".padEnd(150, "x") },
+  ];
+  semearVagas(c, 6, (i) => ({ ...t[i - 1], publicadoEm: dia(3) }));
+
+  // 1a pergunta: ingles
+  const p1 = c.k("abrir-lista").dado;
+  assert.equal(p1.tela, "ingles");
+  c.k("config-set", "ingles", "mostrar");
+  // 2a pergunta: afirmativas (so porque ha uma vaga afirmativa)
+  const p2 = c.k("abrir-lista").dado;
+  assert.equal(p2.tela, "afirmativas");
+  c.k("config-set", "afirmativas", "mostrar");
+  const l = c.k("abrir-lista").dado;
+  assert.equal(l.tela, "lista");
+  const html = readFileSync(c.arq("vagas-de-hoje.html"), "utf8");
+  for (const tag of ["Remoto", "Híbrido", "Vaga em inglês", "Vaga afirmativa", "Pede inglês fluente"]) assert.ok(html.includes(`>${tag}</span>`), tag);
+  assert.equal((html.match(/>Vaga afirmativa<\/span>/g) ?? []).length, 1, "a vaga inclusiva (tambem para PcD) nao e afirmativa");
+
+  // a pessoa muda de ideia: esconde as duas
+  c.k("config-set", "ingles", "esconder");
+  c.k("config-set", "afirmativas", "esconder");
+  const l2 = c.k("abrir-lista", "--revisitar").dado;
+  assert.ok(!l2.itens.some((i) => ["Empresa Global", "Empresa Afirmativa"].includes(i.empresa)));
+  assert.match(l2.pergunta, /1 em inglês/);
+  assert.match(l2.pergunta, /1 afirmativa/);
+  assert.equal(c.k("config-set", "ingles", "talvez").ok, false);
+});
