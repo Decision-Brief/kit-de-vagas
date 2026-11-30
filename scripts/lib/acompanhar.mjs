@@ -24,8 +24,22 @@ export async function mostradasPendentes() {
   const estado = await carregarVagas();
   return Object.values(estado.vagas)
     .filter((v) => v.mostradaEm && v.status === "novo" && diasEntre(v.mostradaEm) >= 1 && diasEntre(v.mostradaEm) <= DIAS_MOSTRADAS_MAX)
-    .sort((a, b) => a.curto.localeCompare(b.curto));
+    .sort((a, b) => String(a.mostradaEm).localeCompare(String(b.mostradaEm)) || (a.posicao ?? 99) - (b.posicao ?? 99) || a.curto.localeCompare(b.curto));
 }
+
+// O numero que a pessoa viu na pagina, quando ele e unico; senao, a ordem desta tela.
+export function numerar(lista) {
+  const pos = lista.map((v) => v.posicao);
+  const usa = pos.every(Boolean) && new Set(pos).size === lista.length;
+  return lista.map((v, i) => ({ v, n: usa ? v.posicao : i + 1 }));
+}
+
+const cortarTxt = (s, n) => (String(s).length > n ? String(s).slice(0, n - 1) + "…" : String(s));
+const MAX_LINHAS_MOSTRADAS = 6;
+export const linhasDasVagas = (lista) => [
+  ...numerar(lista).slice(0, MAX_LINHAS_MOSTRADAS).map(({ v, n }) => `${n} · ${cortarTxt(v.titulo, 42)} · ${cortarTxt(v.empresa, 20)}${v.abertaEm ? " (você abriu)" : ""}`),
+  ...(lista.length > MAX_LINHAS_MOSTRADAS ? [`… e mais ${lista.length - MAX_LINHAS_MOSTRADAS}`] : []),
+];
 
 export async function telaMostradas() {
   const p = await mostradasPendentes();
@@ -33,9 +47,10 @@ export async function telaMostradas() {
   const d = Math.max(...p.map((v) => diasEntre(v.mostradaEm)));
   return {
     tela: "mostradas",
-    texto: `Faz ${d} dia${d > 1 ? "s" : ""} que mostrei ${p.length} vaga${p.length > 1 ? "s" : ""}. Você se candidatou a alguma delas?`,
+    texto: [`Faz ${d} dia${d > 1 ? "s" : ""} que mostrei ${p.length} vaga${p.length > 1 ? "s" : ""} e nenhuma está marcada. Você se candidatou a alguma delas?`, ...linhasDasVagas(p)].join("\n"),
     opcoes: [
       op("sim", "Sim, a alguma", { recomendada: true, procedimento: "marcar-mostradas" }),
+      op("colar", "Marquei na página, vou colar o resumo", { procedimento: "colar-marcacoes" }),
       op("nao", "Não, quero ver outras vagas", { procedimento: "nenhuma-mostrada" }),
       op("depois", "Me pergunte depois", { procedimento: "menu-depois" }),
     ],
@@ -45,7 +60,7 @@ export async function telaMostradas() {
 export async function telaMostradasQuais() {
   const p = await mostradasPendentes();
   if (!p.length) return { tela: "mostradas-quais", texto: "Não há vagas para marcar.", opcoes: [op("menu", "Voltar ao menu", { recomendada: true }), op("sair", "Por hoje é só", { procedimento: "sair" })] };
-  const itens = p.map((v, i) => ({ n: i + 1, curto: v.curto, empresa: v.empresa, titulo: v.titulo }));
+  const itens = numerar(p).map(({ v, n }) => ({ n, curto: v.curto, empresa: v.empresa, titulo: v.titulo }));
   const linhas = itens.map((x) => `${x.n} · ${x.titulo} · ${x.empresa}`);
   return {
     tela: "mostradas-quais",

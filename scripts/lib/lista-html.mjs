@@ -63,6 +63,7 @@ details.mais summary:focus-visible{outline:3px solid var(--teal);outline-offset:
 .mini a{color:var(--deep);min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:14px}
 .dica{font-size:14px;color:var(--soft);margin:0 0 12px}
 .chip.feita{background:var(--amberw);color:var(--amber)}
+.chip.motivo{white-space:nowrap}
 details.termos{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:0 18px;margin-top:16px}
 details.termos summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font:700 15px/1.3 system-ui,sans-serif}
 details.termos summary:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
@@ -73,9 +74,80 @@ details.termos li a{display:inline-flex;align-items:center;min-height:24px}
 @media (max-width:560px){details.termos li a{min-height:44px}}
 footer{color:var(--soft);font-size:13px;margin-top:20px}
 @media (max-width:560px){.job{grid-template-columns:1fr}.go{grid-column:1;grid-row:auto;text-align:center}}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.mk{font:700 14px/1.2 system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);cursor:pointer}
+.mk:hover{border-color:var(--teal)}
+.mk[aria-pressed="true"]{background:var(--wash);border-color:var(--teal);color:var(--deep)}
+.mk:focus-visible,.copiar:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.estado{grid-column:1/-1;margin:0;font-size:14px;font-weight:700;color:var(--deep)}
+.estado:empty{display:none}
+.job.feita{border-color:var(--teal)}
+.mini li .acts,.mini li .estado{flex-basis:100%}
+.note{background:var(--amberw);border-radius:8px;padding:12px 16px;font-size:14px;margin:0 0 16px}
+.copybox{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 16px;font:600 14px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.copiar{font:700 14px/1.2 system-ui,sans-serif;min-height:44px;padding:0 16px;border:2px solid var(--teal);border-radius:8px;background:var(--paper);color:var(--deep);cursor:pointer}
+.copiar:hover{background:var(--wash)}
+.ajuda li{margin:0}
+.ajuda li a{display:inline-flex;align-items:center;min-height:44px}
+[hidden]{display:none!important}
+@media (max-width:560px){.acts .mk{flex:1 1 auto}}
 `;
 
-export function htmlLista({ vagas, mais = [], enviadas = [], lidas, combinam, comPerfil, data, atualizadaEm = null }) {
+export const REPO_URL = "https://github.com/Decision-Brief/kit-de-vagas";
+const ROTULO_MOTIVO = { recolhida: "Mais antiga", antiga: "Muito antiga", cidade: "Outra cidade", cargo: "Outro cargo", teste: "Anúncio de teste" };
+
+export const textoEscondidas = (c, f) => [
+  c.antiga ? `${c.antiga} com mais de ${f.diasMaximo} dias` : "",
+  c.recolhida ? `${c.recolhida} de ${f.diasVisiveis + 1} a ${f.diasMaximo} dias` : "",
+  c.cidade ? `${c.cidade} em outra cidade` : "",
+  c.cargo ? `${c.cargo} de outro cargo` : "",
+  c.teste ? `${c.teste} anúncio${c.teste > 1 ? "s" : ""} de teste` : "",
+].filter(Boolean).join(", ");
+
+// Botoes de marcacao: o estado fica so no navegador da pessoa e vira um resumo que ela cola no chat.
+const acoes = (v) => {
+  const nome = `${v.titulo}, ${v.empresa}`;
+  const b = (m, rot) => `<button type="button" class="mk" data-m="${m}" aria-pressed="false" aria-label="${rot}: ${escHtml(nome)}">${rot}</button>`;
+  return `<div class="acts" role="group" aria-label="Marcar ${escHtml(nome)}">${b("enviei", "Já enviei")}${b("nao", "Não é pra mim")}${b("guardei", "Guardar")}</div><p class="estado" aria-live="polite"></p>`;
+};
+const dadosDe = (v) => `data-curto="${escHtml(v.curto)}" data-nome="${escHtml(`${v.titulo} · ${v.empresa}`)}"`;
+
+const SCRIPT = `(function(){
+var KEY="kit-de-vagas:marcacoes:v1",S={},hoje=new Date().toLocaleDateString("pt-BR"),guarda=true;
+try{S=JSON.parse(localStorage.getItem(KEY)||"{}")||{};localStorage.setItem(KEY+":teste","1");localStorage.removeItem(KEY+":teste")}catch(e){guarda=false;S={}}
+function gravar(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){guarda=false}}
+var itens=[].slice.call(document.querySelectorAll("[data-curto]"));
+var ROT={enviei:"Você marcou: já enviei",nao:"Você marcou: não é pra mim",guardei:"Você guardou esta vaga"};
+function pintar(el){var m=S[el.getAttribute("data-curto")]||{};
+[].forEach.call(el.querySelectorAll(".mk"),function(b){b.setAttribute("aria-pressed",String(m.estado===b.getAttribute("data-m")))});
+var st=el.querySelector(".estado");if(st){var t=[];if(m.estado)t.push(ROT[m.estado]);if(m.abriu)t.push("Você abriu em "+m.abriu);st.textContent=t.join(" · ")}
+el.classList.toggle("feita",m.estado==="enviei"||m.estado==="nao")}
+function linhas(){var g={enviei:[],nao:[],guardei:[],abri:[]};
+itens.forEach(function(el){var c=el.getAttribute("data-curto"),m=S[c];if(!m)return;var x="[#"+c+"] "+el.getAttribute("data-nome");
+if(m.estado&&g[m.estado].indexOf(x)<0)g[m.estado].push(x);else if(!m.estado&&m.abriu&&g.abri.indexOf(x)<0)g.abri.push(x)});return g}
+function resumo(){var g=linhas(),n=g.enviei.length+g.nao.length+g.guardei.length+g.abri.length,box=document.getElementById("resumo");
+if(!box)return;box.hidden=n===0;if(!n)return;
+var t=["Kit de Vagas · marcações da página"];
+if(g.enviei.length)t.push("Enviei: "+g.enviei.join(" | "));
+if(g.nao.length)t.push("Não é pra mim: "+g.nao.join(" | "));
+if(g.guardei.length)t.push("Guardei: "+g.guardei.join(" | "));
+if(g.abri.length)t.push("Abri e ainda não decidi: "+g.abri.join(" | "));
+document.getElementById("resumo-txt").textContent=t.join("\\n")}
+itens.forEach(pintar);resumo();
+var av=document.getElementById("sem-memoria");if(av)av.hidden=guarda;
+document.addEventListener("click",function(ev){var alvo=ev.target.closest?ev.target.closest(".mk,a[href]"):null;if(!alvo)return;
+var el=alvo.closest("[data-curto]");if(!el)return;var c=el.getAttribute("data-curto");S[c]=S[c]||{};
+if(alvo.classList.contains("mk")){var m=alvo.getAttribute("data-m");S[c].estado=S[c].estado===m?null:m}
+else if(!S[c].abriu){S[c].abriu=hoje}else return;
+gravar();itens.forEach(function(x){if(x.getAttribute("data-curto")===c)pintar(x)});resumo()});
+var bt=document.getElementById("copiar"),ok=document.getElementById("copiado");
+if(bt)bt.addEventListener("click",function(){var box=document.getElementById("resumo-txt"),txt=box.textContent;
+function feito(){ok.textContent="Copiado. Agora cole no Claude Code."}
+function falhou(){var r=document.createRange();r.selectNodeContents(box);var s=window.getSelection();s.removeAllRanges();s.addRange(r);ok.textContent="Selecionei o texto: copie e cole no Claude Code."}
+try{navigator.clipboard.writeText(txt).then(feito,falhou)}catch(e){falhou()}})
+})();`;
+
+export function htmlLista({ vagas, mais = [], enviadas = [], escondidas = [], guardadas = [], contagem = {}, filtros = { diasVisiveis: 30, diasMaximo: 60 }, lidas, combinam, comPerfil, data, atualizadaEm = null, mostrarApoio = false }) {
   const base = vagas.length;
   const cards = vagas.map((v, i) => {
     const dias = idadeDias(v.publicadoEm);
@@ -90,27 +162,45 @@ export function htmlLista({ vagas, mais = [], enviadas = [], lidas, combinam, co
       ...(v.flags ?? []).slice(0, 2).map((f) => `<span class="chip warn">${escHtml(f)}</span>`),
     ].join("");
     const rec = v.avaliacao ? `<p class="rec"><b>${escHtml(v.avaliacao.recomendacao)}</b> · ${escHtml(v.avaliacao.motivo)}</p>` : "";
-    return `<li class="job">
+    return `<li class="job" ${dadosDe(v)}>
   <h2>${i + 1}. ${escHtml(v.titulo)}</h2>
   <div class="sub">${escHtml(v.empresa)} · ${escHtml(v.local || "local não informado")} · ${velha ? "" : escHtml(textoIdade(dias))}${velha ? escHtml(textoIdade(dias)) : ""}</div>
   <div class="chips">${chips}</div>${rec}
   ${link ? `<a class="go" href="${escHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vaga ${i + 1}: ${escHtml(v.titulo)}, ${escHtml(v.empresa)} (abre em outra aba)">Abrir vaga ↗</a>` : `<span class="sub">sem link</span>`}
+  ${acoes(v)}
 </li>`;
   }).join("\n");
+  const nEsc = escondidas.length;
+  const aviso = nEsc ? `<p class="note"><b>Escondi ${nEsc} vaga${nEsc > 1 ? "s" : ""}:</b> ${escHtml(textoEscondidas(contagem, filtros))}. Estão no fim da página, em "Escondidas".</p>` : "";
   return `<!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vagas de hoje · Kit de Vagas</title><style>${CSS}</style></head>
 <body><main>
 <h1>Vagas de hoje</h1>
 <p class="meta">${lidas} vagas lidas · ${combinam} combinam ${comPerfil ? "com você" : "com o que você procura"} · ${escHtml(data)}${atualizadaEm ? ` · lidas às ${escHtml(atualizadaEm)}` : ""}</p>
+${aviso}
 <ol class="jobs">
 ${cards}
 </ol>
+<section class="card" id="resumo" aria-labelledby="res-t" hidden>
+<h2 id="res-t">Suas marcações desta página</h2>
+<p>Copie o resumo e cole no Claude Code. O kit marca tudo de uma vez.</p>
+<pre class="copybox" id="resumo-txt"></pre>
+<button type="button" class="copiar" id="copiar">Copiar para o chat</button> <span id="copiado" role="status"></span>
+</section>
+<p class="dica" id="sem-memoria" hidden>Este navegador não guardou suas marcações. Copie o resumo antes de fechar a página.</p>
 ${blocoMais(mais, base)}
+${blocoGuardadas(guardadas)}
+${blocoEscondidas(escondidas, contagem, filtros)}
 ${blocoEnviadas(enviadas)}
 <section class="card" aria-labelledby="quem-t">
 <h2 id="quem-t">Quem faz este kit</h2>
 <p>Feito por Felipe Ribeiro, designer de produto e fundador do Decision Brief. O kit lê páginas públicas de vagas e organiza a sua busca, tudo no seu computador. <strong>Quem se candidata é você:</strong> o kit nunca envia nada por você nem entra nas suas contas.</p>
 </section>
+<section class="card" aria-labelledby="como-t">
+<h2 id="como-t">Como esta lista foi feita</h2>
+<p>As vagas vêm de páginas e de APIs públicas de vagas das empresas, e a lista completa está no README do projeto. O código é aberto para ler e adaptar para uso pessoal, e não pode ser revendido. Cada site tem os próprios termos, e a Gupy restringe a cópia automatizada de vagas. As suas marcações ficam só no seu navegador.</p>
+</section>
+${mostrarApoio ? blocoApoio() : ""}
 <section class="card produto" aria-labelledby="prod-t">
 <h2 id="prod-t">Conheça o Decision Brief</h2>
 <p>Decisões importantes costumam ficar espalhadas em conversas e planilhas. O Decision Brief registra uma decisão por documento: a posição antes da evidência, de onde vem cada dado, o que falta, quem responde e quando revisar. Serve para decisões de equipe e também para as pessoais difíceis, como escolher entre duas ofertas de emprego.</p>
@@ -129,8 +219,20 @@ ${blocoEnviadas(enviadas)}
 </ul>
 </details>
 <footer>Gerada no seu computador pelo Kit de Vagas. Volte ao Claude Code para comparar ou montar o currículo. Se mudou algo lá, recarregue esta página.</footer>
-</main></body></html>
+</main><script>${SCRIPT}</script></body></html>
 `;
+}
+
+function blocoApoio() {
+  const ext = (href, txt) => `<a href="${escHtml(href)}" target="_blank" rel="noopener noreferrer">${txt}<span class="sr"> (abre em outra aba)</span></a>`;
+  return `<section class="card ajuda" aria-labelledby="ajuda-t">
+<h2 id="ajuda-t">Gostou? Três jeitos de ajudar</h2>
+<ul>
+<li>${ext(REPO_URL, "Dar uma estrela no GitHub")}</li>
+<li>${ext(`${REPO_URL}/issues/new?template=funcionou.yml`, "Contar em um minuto como foi")}</li>
+<li>${ext(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(REPO_URL)}`, "Compartilhar com quem busca vaga em tecnologia")}</li>
+</ul>
+</section>`;
 }
 
 function blocoMais(mais, base) {
@@ -139,10 +241,37 @@ function blocoMais(mais, base) {
     const link = linkSeguro(v.url);
     const dias = idadeDias(v.publicadoEm);
     const aviso = v.mesmaEmpresa ? ` · <span class="chip warn">Você já enviou ${v.mesmaEmpresa === 1 ? "outra vaga" : `${v.mesmaEmpresa} vagas`} nesta empresa</span>` : "";
-    return `<li><div><b>${base + i + 1}. ${escHtml(v.titulo)}</b><br><span class="sub">${escHtml(v.empresa)} · ${escHtml(v.local || "local não informado")} · ${escHtml(textoIdade(dias))} · nota ${v.score}</span>${aviso}</div>${link ? `<a href="${escHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vaga ${base + i + 1}: ${escHtml(v.titulo)}, ${escHtml(v.empresa)} (abre em outra aba)">Abrir vaga ↗</a>` : ""}</li>`;
+    return `<li ${dadosDe(v)}><div><b>${base + i + 1}. ${escHtml(v.titulo)}</b><br><span class="sub">${escHtml(v.empresa)} · ${escHtml(v.local || "local não informado")} · ${escHtml(textoIdade(dias))} · nota ${v.score}</span>${aviso}</div>${link ? `<a href="${escHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vaga ${base + i + 1}: ${escHtml(v.titulo)}, ${escHtml(v.empresa)} (abre em outra aba)">Abrir vaga ↗</a>` : ""}${acoes(v)}</li>`;
   }).join("\n");
   return `<details class="mais"><summary>Ver mais ${mais.length} vaga${mais.length > 1 ? "s" : ""} que combinam</summary>
 <p class="dica">Para comparar uma delas com o seu currículo, volte ao Claude Code e escolha "Avaliar uma vaga que eu colei", com o link.</p>
+<ul class="mini">
+${itens}
+</ul></details>`;
+}
+
+function blocoGuardadas(guardadas) {
+  if (!guardadas.length) return "";
+  const itens = guardadas.map((v) => {
+    const link = linkSeguro(v.url);
+    return `<li ${dadosDe(v)}><div><b>${escHtml(v.titulo)}</b><br><span class="sub">${escHtml(v.empresa)} · ${escHtml(v.local || "local não informado")} · ${escHtml(textoIdade(idadeDias(v.publicadoEm)))}</span></div>${link ? `<a href="${escHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vaga: ${escHtml(v.titulo)}, ${escHtml(v.empresa)} (abre em outra aba)">Abrir vaga ↗</a>` : ""}${acoes(v)}</li>`;
+  }).join("\n");
+  return `<details class="mais"><summary>Guardadas (${guardadas.length})</summary>
+<p class="dica">Vagas que você guardou para decidir depois. Elas ficam aqui até você marcar "Já enviei" ou "Não é pra mim".</p>
+<ul class="mini">
+${itens}
+</ul></details>`;
+}
+
+function blocoEscondidas(escondidas, contagem, f) {
+  if (!escondidas.length) return "";
+  const itens = escondidas.map((v) => {
+    const link = linkSeguro(v.url);
+    const motivo = v.motivo === "recolhida" ? `De ${f.diasVisiveis + 1} a ${f.diasMaximo} dias` : v.motivo === "antiga" ? `Mais de ${f.diasMaximo} dias` : ROTULO_MOTIVO[v.motivo];
+    return `<li><div><b>${escHtml(v.titulo)}</b><br><span class="sub">${escHtml(v.empresa)} · ${escHtml(v.local || "local não informado")} · ${escHtml(textoIdade(idadeDias(v.publicadoEm)))} · nota ${v.score}</span> <span class="chip warn motivo">${escHtml(motivo)}</span></div>${link ? `<a href="${escHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vaga escondida: ${escHtml(v.titulo)}, ${escHtml(v.empresa)} (abre em outra aba)">Abrir vaga ↗</a>` : ""}</li>`;
+  }).join("\n");
+  return `<details class="mais"><summary>Escondidas (${escondidas.length})</summary>
+<p class="dica">${escHtml(textoEscondidas(contagem, f))}. Para mudar o que fica escondido, abra o kit e escolha "Ver ou ajustar meu perfil".</p>
 <ul class="mini">
 ${itens}
 </ul></details>`;

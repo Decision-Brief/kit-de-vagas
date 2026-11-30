@@ -6,9 +6,10 @@ import { AREAS } from "./pontuar.mjs";
 import { resumoPerfil } from "./perfil.mjs";
 import { DIAS_PARADA, candidaturas, compararVagas, limparRanks, listar, marcarMostradas, vagasPorCurto } from "./vagas.mjs";
 import { telaGupyPerfil, telaMostradas, telaRevisao } from "./acompanhar.mjs";
-import { DIAS_AVISO, abrir, escreverCandidaturas, escreverLista, idadeDias, textoIdade } from "./lista-html.mjs";
+import { DIAS_AVISO, REPO_URL, abrir, escreverCandidaturas, escreverLista, idadeDias, textoEscondidas, textoIdade } from "./lista-html.mjs";
 
-export const REPO_URL = "https://github.com/Decision-Brief/kit-de-vagas";
+export { REPO_URL };
+
 
 const op = (id, rotulo, extra = {}) => ({ id, rotulo, ...extra });
 const cortar = (s, n) => (s.length > n ? s.slice(0, n - 1) + "…" : s);
@@ -97,10 +98,25 @@ export async function telaEntendi() {
   };
 }
 
+export async function telaPresencial() {
+  return {
+    tela: "presencial",
+    texto: ["Antes da lista: vaga presencial ou híbrida só serve se for perto de você.", "Quando a vaga não é remota, onde você aceita trabalhar?"].join("\n"),
+    opcoes: [
+      op("remoto", "Só aceito vagas remotas", { comando: "config-set presencial remoto", procedimento: "definir-presencial" }),
+      op("cidade", "Na minha cidade", { comando: "config-set presencial cidade", procedimento: "definir-presencial" }),
+      op("estado", "No meu estado", { comando: "config-set presencial estado", procedimento: "definir-presencial" }),
+      op("brasil", "Em qualquer lugar do Brasil", { comando: "config-set presencial brasil", procedimento: "definir-presencial" }),
+    ],
+  };
+}
+
 export async function abrirLista({ revisitar = false, abrirNavegador = true, curtos = null } = {}) {
   const perfil = await carregarPerfil();
   const r = resumoPerfil(perfil);
   const comPerfil = r.confirmados + r.pendentes > 0;
+  const cfg0 = await carregarConfig();
+  if (!curtos && cfg0.presencial.alcance === null) return telaPresencial();
   let l;
   if (curtos) {
     const vagas = await vagasPorCurto(curtos);
@@ -110,13 +126,21 @@ export async function abrirLista({ revisitar = false, abrirNavegador = true, cur
     await limparRanks(); // a numeracao da comparacao anterior nao vale para uma lista nova
     l = await listar(5, { revisitar });
   }
+  const nEsc = l.escondidas?.length ?? 0;
+  const cfg = await carregarConfig();
+  if (!curtos) { cfg.listasGeradas = (cfg.listasGeradas ?? 0) + 1; await salvarConfig(cfg); }
+  const atualizadaEm = cfg.ultimaColeta ? new Date(cfg.ultimaColeta).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : null;
+  const dadosPagina = { vagas: l.vagas, mais: l.mais ?? [], enviadas: l.enviadas ?? [], escondidas: l.escondidas ?? [], guardadas: l.guardadas ?? [], contagem: l.contagem ?? {}, filtros: l.filtros ?? cfg.filtros, lidas: l.lidas, combinam: l.combinam, comPerfil, data: dataBR(), atualizadaEm, mostrarApoio: (cfg.listasGeradas ?? 0) >= 3 };
   if (!l.vagas.length) {
     const vistas = l.jaMostradas ?? 0;
+    let arquivoVazio = null;
+    if (nEsc || (l.guardadas?.length ?? 0)) { arquivoVazio = await escreverLista(dadosPagina); if (abrirNavegador) abrir(arquivoVazio); }
+    const esc = nEsc ? `\nEscondi ${nEsc} vaga${nEsc > 1 ? "s" : ""} (${textoEscondidas(l.contagem, l.filtros)}).${arquivoVazio ? ` Estão na página: ${arquivoVazio}` : ""}` : "";
     return {
       tela: "lista-vazia",
-      texto: vistas
+      texto: (vistas
         ? `Você já viu todas as vagas que combinam com o que você procura agora (${vistas} já mostradas).\nPosso rever as já mostradas ou ler as páginas de vagas de novo, para achar as publicadas depois.`
-        : "Não achei vagas que combinem com o que você procura agora.\nPosso ler as páginas de vagas de novo, ajustar o que você procura ou avaliar uma vaga que você colar.",
+        : "Não achei vagas que combinem com o que você procura agora.\nPosso ler as páginas de vagas de novo, ajustar o que você procura ou avaliar uma vaga que você colar.") + esc,
       opcoes: [
         ...(vistas ? [op("rever", "Rever as já mostradas", { procedimento: "rever-vagas" })] : []),
         op("buscar", "Buscar vagas de novo", { recomendada: true, procedimento: "buscar-de-novo" }),
@@ -124,9 +148,7 @@ export async function abrirLista({ revisitar = false, abrirNavegador = true, cur
       ],
     };
   }
-  const cfg = await carregarConfig();
-  const atualizadaEm = cfg.ultimaColeta ? new Date(cfg.ultimaColeta).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : null;
-  const arquivo = await escreverLista({ vagas: l.vagas, mais: l.mais ?? [], enviadas: l.enviadas ?? [], lidas: l.lidas, combinam: l.combinam, comPerfil, data: dataBR(), atualizadaEm });
+  const arquivo = await escreverLista(dadosPagina);
   const aberta = abrirNavegador ? abrir(arquivo) : false;
   if (!curtos) await marcarMostradas(l.vagas.map((v) => v.curto), l.combinam);
   const linhas = l.vagas.map((v, i) => {
@@ -134,7 +156,8 @@ export async function abrirLista({ revisitar = false, abrirNavegador = true, cur
     const velha = dias !== null && dias >= DIAS_AVISO ? `  ⚠ ${textoIdade(dias)}` : "";
     return `${i + 1}  ${String(v.score).padStart(3)}  ${cortar(`${v.titulo} · ${v.empresa}`, 52)}${velha}\n       ${v.url || "(sem link)"}`;
   });
-  const curta = `${aberta ? "Abri a lista de vagas no seu navegador" : "Abra esta lista no navegador"}: ${arquivo}  •  ${l.lidas} vagas lidas, ${l.combinam} combinam ${comPerfil ? "com você" : "com o que você procura"}. Cada vaga tem o botão "Abrir vaga", que leva direto à página da empresa.  •  Você pode decidir sozinha, ou me pedir uma comparação. O que prefere?`;
+  const esc = nEsc ? `Escondi ${nEsc} vaga${nEsc > 1 ? "s" : ""} (${textoEscondidas(l.contagem, l.filtros)}). Estão no fim da página.` : "";
+  const curta = `${aberta ? "Abri a lista de vagas no seu navegador" : "Abra esta lista no navegador"}: ${arquivo}  •  ${l.lidas} vagas lidas, ${l.combinam} combinam ${comPerfil ? "com você" : "com o que você procura"}. Cada vaga tem o botão "Abrir vaga", que leva direto à página da empresa.${esc ? `  •  ${esc}` : ""}  •  Você pode decidir sozinha, ou me pedir uma comparação. O que prefere?`;
   return {
     tela: "lista",
     arquivo,
@@ -143,6 +166,8 @@ export async function abrirLista({ revisitar = false, abrirNavegador = true, cur
     texto: [
       aberta ? `Abri a lista no seu navegador: ${arquivo}` : `Abra esta lista no navegador: ${arquivo}`,
       `${l.lidas} vagas lidas, ${l.combinam} combinam ${comPerfil ? "com você" : "com o que você procura"}. Cada vaga tem o botão "Abrir vaga", que leva direto à página da empresa.`,
+      ...(esc ? [esc] : []),
+      "Na página, marque \"Já enviei\" ou \"Não é pra mim\" e copie o resumo para colar aqui.",
       "",
       ...linhas,
       "",
@@ -159,7 +184,7 @@ export async function abrirLista({ revisitar = false, abrirNavegador = true, cur
 export async function telaSoOlhar() {
   return {
     tela: "so-olhar",
-    texto: `Tudo bem. A lista fica salva em ${join(CASA, "vagas-de-hoje.html")}, com o link de cada vaga.\nQuando quiser comparar ou montar um currículo, volte e digite /vagas:inicio.`,
+    texto: `Tudo bem. A lista fica salva em ${join(CASA, "vagas-de-hoje.html")}, com o link de cada vaga.\nMarque as vagas na própria página e, quando voltar, cole o resumo aqui. Para comparar ou montar um currículo, digite /vagas:inicio.`,
     opcoes: [op("comparar", "Mudei de ideia: comparar", { procedimento: "comparar" }), op("menu", "Voltar ao menu", { recomendada: true })],
   };
 }

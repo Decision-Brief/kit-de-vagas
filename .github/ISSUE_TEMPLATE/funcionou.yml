@@ -1,0 +1,48 @@
+name: Funcionou para mim?
+description: Conte em um minuto como foi usar o Kit de Vagas. Ajuda a melhorar e a saber se funciona no seu computador.
+title: "Funcionou: "
+labels: ["feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por contar. Esta conversa é pública: **não escreva** seu nome completo, e-mail, telefone nem dados do seu currículo.
+  - type: dropdown
+    id: funcionou
+    attributes:
+      label: Funcionou?
+      options:
+        - Sim, consegui usar até o fim
+        - Mais ou menos, travei em algum passo
+        - Não consegui instalar ou abrir
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Qual é a sua área?
+      options:
+        - Desenvolvimento
+        - Design
+        - Produto
+        - Dados
+        - Outra
+    validations:
+      required: true
+  - type: dropdown
+    id: sistema
+    attributes:
+      label: Em qual computador você usou?
+      options:
+        - Mac
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: textarea
+    id: faltou
+    attributes:
+      label: O que faltou ou atrapalhou?
+      description: Uma frase já ajuda.
+    validations:
+      required: false

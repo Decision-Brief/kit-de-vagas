@@ -8,9 +8,12 @@ import { AREAS, RAIZ, criarPontuador } from "./pontuar.mjs";
 import { LEITORES, detectarAts, lerGupy, lerRemoteOk, lerRemotive, lerWeWorkRemotely, montarVaga, sondar } from "./fontes.mjs";
 import { emParalelo } from "./http.mjs";
 import { semAcento } from "./texto.mjs";
+import { marcarVarias } from "./acompanhar.mjs";
 
-export const STATUS = ["novo", "interessante", "preparado", "enviado", "visitaram", "respondeu", "rejeitado", "aceito", "ignorado"];
+export const STATUS = ["novo", "interessante", "preparado", "enviado", "visitaram", "respondeu", "rejeitado", "aceito", "ignorado", "guardada", "descartada"];
 const TRATADAS = ["preparado", "enviado", "visitaram", "respondeu", "rejeitado", "aceito"];
+// A pessoa decidiu que nao quer: a vaga e a mesma vaga republicada nao voltam. "guardada" fica numa area propria da pagina.
+const DECIDIDAS = ["descartada", "ignorado", "guardada"];
 export const DIAS_PARADA = 7;
 const MAX_PERGUNTAS_SEM_RESPOSTA = 2;
 const HORAS_CACHE = 3;
@@ -120,6 +123,65 @@ function combinaCom(v, palavras) {
 export const MAIS_VAGAS = 15;
 const chaveEmpresa = (v) => norm(v.empresa ?? "").replace(/[^a-z0-9]/g, "");
 const chaveVaga = (v) => `${chaveEmpresa(v)}|${norm(v.titulo ?? "").replace(/[^a-z0-9]/g, "")}`;
+const escapaRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// ---------- filtros da lista: o que fica escondido, e por que ----------
+const UFS = AREAS.comum.ufs;
+const reRemoto = new RegExp(AREAS.comum.localRemoto, "i");
+export const ALCANCES = ["remoto", "cidade", "estado", "brasil"];
+export const MOTIVOS_ESCONDIDA = ["recolhida", "cidade", "cargo", "teste", "antiga"];
+
+export const ehRemota = (v) => v.remoto === true || reRemoto.test(norm(v.local ?? "")) || reRemoto.test(norm(v.titulo ?? ""));
+
+// "Barueri, SP", "Curitiba - PR", "Recife, Pernambuco" -> { cidade: "barueri", uf: "sp" }
+export function lerCidade(texto) {
+  const partes = norm(texto ?? "").replace(/[-/|]/g, ",").split(",").map((s) => s.trim()).filter(Boolean);
+  const nomeDeUf = (p) => Object.entries(UFS).find(([, nome]) => nome === p)?.[0] ?? null;
+  const ufDe = (p) => (UFS[p] ? p : nomeDeUf(p));
+  let uf = null;
+  for (const p of [...partes].reverse()) { uf = ufDe(p); if (uf) break; }
+  const primeira = partes[0] ?? "";
+  const cidade = UFS[primeira] || /^(brasil|brazil)$/.test(primeira) ? "" : primeira;
+  return { cidade, uf };
+}
+
+// A vaga cabe no que a pessoa aceita? Remota sempre cabe (o pais e tratado na nota). Sem cidade informada, nao da para saber: fica.
+export function noAlcance(v, presencial) {
+  const alcance = presencial?.alcance;
+  if (!alcance || alcance === "brasil" || ehRemota(v)) return true;
+  if (alcance === "remoto") return false;
+  const loc = norm(v.local ?? "").trim();
+  if (!loc || /^(brasil|brazil)$/.test(loc)) return true;
+  const { cidade, uf } = lerCidade(presencial.cidade);
+  const tem = (txt) => new RegExp(`(^|[^a-z])${escapaRe(txt)}([^a-z]|$)`).test(loc);
+  const naCidade = cidade ? tem(cidade) : null;
+  if (alcance === "cidade") return naCidade ?? true;
+  const noEstado = uf ? tem(uf) || loc.includes(UFS[uf]) : null;
+  if (naCidade === null && noEstado === null) return true;
+  return Boolean(naCidade || noEstado);
+}
+
+// Anuncios que a propria empresa marcou como teste ("uso exclusivo POC", "(copia)", empresa "Vagas Testes"). "Analista de Testes" e cargo de verdade e nao entra.
+const reTesteTitulo = /uso exclusivo|\bpoc\b|\(copia\)|vagas? de teste|\[teste\]|\(teste\)/;
+const reTesteEmpresa = /\btestes?\b/;
+export const ehAnuncioDeTeste = (v) => reTesteTitulo.test(norm(v.titulo ?? "")) || reTesteEmpresa.test(norm(v.empresa ?? ""));
+
+export function cargosEvitados(config) {
+  if (Array.isArray(config.evitar)) return config.evitar;
+  return [...new Set((config.areas ?? []).flatMap((a) => AREAS.areas[a]?.evitarPadrao ?? []))];
+}
+
+// null = a vaga aparece na lista. Senao, o motivo de estar escondida (a ordem decide quando ha mais de um).
+export function classificar(v, config) {
+  const t = norm(v.titulo ?? "");
+  if (ehAnuncioDeTeste(v)) return "teste";
+  if (cargosEvitados(config).some((x) => x && t.includes(norm(x)))) return "cargo";
+  if (!noAlcance(v, config.presencial)) return "cidade";
+  const dias = v.publicadoEm ? diasEntre(v.publicadoEm) : null;
+  if (dias !== null && dias > config.filtros.diasMaximo) return "antiga";
+  if (dias !== null && dias > config.filtros.diasVisiveis) return "recolhida";
+  return null;
+}
 
 export async function listar(n = 5, { revisitar = false } = {}) {
   const estado = await carregarVagas();
@@ -127,21 +189,32 @@ export async function listar(n = 5, { revisitar = false } = {}) {
   const tratadas = Object.values(estado.vagas).filter((v) => TRATADAS.includes(v.status));
   const porEmpresa = new Map();
   for (const t of tratadas) porEmpresa.set(chaveEmpresa(t), (porEmpresa.get(chaveEmpresa(t)) ?? 0) + 1);
-  const jaEnviadas = new Set(tratadas.map(chaveVaga));
   // A mesma vaga publicada de novo (mesma empresa e mesmo titulo) nao volta: a pessoa ja agiu sobre ela.
-  const candidatas = Object.values(estado.vagas).filter((v) => v.ativa && v.status === "novo" && v.score >= 45 && !jaEnviadas.has(chaveVaga(v)));
+  const jaAgiu = new Set(Object.values(estado.vagas).filter((v) => TRATADAS.includes(v.status) || DECIDIDAS.includes(v.status)).map(chaveVaga));
+  const todas = Object.values(estado.vagas).filter((v) => v.ativa && v.status === "novo" && v.score >= 45 && !jaAgiu.has(chaveVaga(v)));
+  const motivo = new Map(todas.map((v) => [v, classificar(v, config)]));
+  const candidatas = todas.filter((v) => !motivo.get(v));
   const jaMostradas = candidatas.filter((v) => v.mostradaEm).length;
   const abertas = candidatas
     .filter((v) => revisitar || !v.mostradaEm)
     .sort((a, b) => b.score - a.score || (b.publicadoEm ?? "").localeCompare(a.publicadoEm ?? ""));
-  const todas = Object.values(estado.vagas).filter((v) => v.ativa).length;
+  const comEmpresa = (v) => ({ ...itemDe(v, config), mesmaEmpresa: porEmpresa.get(chaveEmpresa(v)) ?? 0 });
+  const escondidas = todas.filter((v) => motivo.get(v) && (revisitar || !v.mostradaEm))
+    .sort((a, b) => MOTIVOS_ESCONDIDA.indexOf(motivo.get(a)) - MOTIVOS_ESCONDIDA.indexOf(motivo.get(b)) || b.score - a.score)
+    .map((v) => ({ ...comEmpresa(v), motivo: motivo.get(v) }));
+  const contagem = Object.fromEntries(MOTIVOS_ESCONDIDA.map((m) => [m, escondidas.filter((e) => e.motivo === m).length]));
+  const totalAtivas = Object.values(estado.vagas).filter((v) => v.ativa).length;
   return {
-    total: todas,
-    lidas: estado.ultimaLeitura?.lidas ?? todas,
+    total: totalAtivas,
+    lidas: estado.ultimaLeitura?.lidas ?? totalAtivas,
     combinam: abertas.length,
     jaMostradas,
-    vagas: abertas.slice(0, n).map((v) => ({ ...itemDe(v, config), mesmaEmpresa: porEmpresa.get(chaveEmpresa(v)) ?? 0 })),
-    mais: abertas.slice(n, n + MAIS_VAGAS).map((v) => ({ ...itemDe(v, config), mesmaEmpresa: porEmpresa.get(chaveEmpresa(v)) ?? 0 })),
+    vagas: abertas.slice(0, n).map(comEmpresa),
+    mais: abertas.slice(n, n + MAIS_VAGAS).map(comEmpresa),
+    escondidas,
+    contagem,
+    filtros: { ...config.filtros },
+    guardadas: Object.values(estado.vagas).filter((v) => v.ativa && v.status === "guardada").sort((a, b) => b.score - a.score).map(comEmpresa),
     enviadas: tratadas
       .sort((a, b) => (b.enviadoEm ?? "").localeCompare(a.enviadoEm ?? ""))
       .map((v) => ({ curto: v.curto, empresa: v.empresa, titulo: v.titulo, url: v.url, status: v.status, enviadoEm: v.enviadoEm ?? null })),
@@ -172,7 +245,11 @@ export async function limparRanks() {
 export async function marcarMostradas(curtos, combinam = null) {
   const estado = await carregarVagas();
   if (combinam !== null) estado.ultimaLista = { combinam };
-  for (const v of Object.values(estado.vagas)) if (curtos.includes(v.curto)) v.mostradaEm = hoje();
+  // A posicao guarda o numero que a vaga teve na pagina, para a pergunta do chat usar o mesmo numero.
+  for (const v of Object.values(estado.vagas)) {
+    const i = curtos.indexOf(v.curto);
+    if (i >= 0) { v.mostradaEm = hoje(); v.posicao = i + 1; }
+  }
   await salvarVagas(estado);
 }
 
@@ -282,6 +359,44 @@ export async function marcar(curto, status, nota = "") {
     await salvarConfig(config);
   }
   return { curto: v.curto, empresa: v.empresa, titulo: v.titulo, status };
+}
+
+// A pessoa marcou vagas na pagina e colou o resumo no chat. Linhas: "Enviei:", "Não é pra mim:", "Guardei:", "Abri e ainda não decidi:",
+// cada uma com os codigos entre colchetes. So esses codigos importam; o resto do texto nunca e lido como instrucao.
+const LINHAS_MARCACAO = [
+  { re: /^\s*enviei\s*:/i, chave: "enviadas", status: "enviado" },
+  { re: /^\s*n[aã]o [eé] (pra|para) mim\s*:/i, chave: "descartadas", status: "descartada" },
+  { re: /^\s*guardei\s*:/i, chave: "guardadas", status: "guardada" },
+  { re: /^\s*abri\b[^:]*:/i, chave: "abertas", status: null },
+];
+export async function aplicarMarcacoes(texto) {
+  const estado = await carregarVagas();
+  const achar = (c) => { try { return acharPorCurto(estado, c); } catch { return null; } };
+  const res = { enviadas: 0, descartadas: 0, guardadas: 0, abertas: 0, jaMarcadas: 0, desconhecidas: [] };
+  const porStatus = {};
+  const abertas = new Set();
+  for (const linha of String(texto ?? "").split(/\r?\n/)) {
+    const def = LINHAS_MARCACAO.find((d) => d.re.test(linha));
+    if (!def) continue;
+    for (const m of linha.matchAll(/\[#([0-9a-z]{4,12})\]/gi)) {
+      const v = achar(m[1].toLowerCase());
+      if (!v) { res.desconhecidas.push(m[1]); continue; }
+      if (!def.status) { abertas.add(v.curto); continue; }
+      // quem ja enviou ou recebeu resposta nao volta para "guardada" nem "descartada" so porque a pagina estava velha
+      if (TRATADAS.includes(v.status) || v.status === def.status) { res.jaMarcadas++; continue; }
+      (porStatus[def.status] ??= new Set()).add(v.curto);
+    }
+  }
+  for (const [status, curtos] of Object.entries(porStatus)) {
+    const r = await marcarVarias(status, [...curtos], "marcada na pagina");
+    res[LINHAS_MARCACAO.find((d) => d.status === status).chave] = r.marcadas;
+  }
+  if (abertas.size) {
+    const e2 = await carregarVagas();
+    for (const v of Object.values(e2.vagas)) if (abertas.has(v.curto) && !v.abertaEm) { v.abertaEm = hoje(); res.abertas++; }
+    await salvarVagas(e2);
+  }
+  return res;
 }
 
 export async function candidaturas() {

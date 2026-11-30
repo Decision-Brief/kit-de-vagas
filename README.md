@@ -9,10 +9,17 @@ Feito por Felipe Ribeiro, designer de produto e fundador do [Decision Brief](htt
 ## O que ele faz
 
 1. **Pergunta se você já tem um currículo.** É opcional. Se tiver, ele lê o arquivo, entende o que você procura (área, nível, tecnologias) e a busca já sai do seu tamanho. Se não tiver, você só escolhe a área.
-2. **Mostra as vagas numa página no navegador**, com 5 vagas: nota, há quantos dias foi publicada (com aviso quando passa de 60 dias) e o botão **Abrir vaga**, que leva direto à página da empresa. Quem procura é um programa comum, sem IA. A página traz até 15 vagas a mais recolhidas em "Ver mais", avisa quando você já enviou outra vaga na mesma empresa e guarda as já enviadas, com a data, numa área recolhida. Uma vaga já enviada nunca volta à lista.
+2. **Mostra as vagas numa página no navegador**, com 5 vagas: nota, há quantos dias foi publicada (com aviso quando passa de 60 dias) e o botão **Abrir vaga**, que leva direto à página da empresa. Quem procura é um programa comum, sem IA. A página traz até 15 vagas a mais recolhidas em "Ver mais", avisa quando você já enviou outra vaga na mesma empresa e guarda as já enviadas, com a data, numa área recolhida. Uma vaga já enviada nunca volta à lista. Cada vaga tem os botões **Já enviei**, **Não é pra mim** e **Guardar**: as marcações ficam no seu navegador e um botão copia o resumo para você colar no Claude Code.
 3. **Você decide sozinha, ou pede uma comparação.** Na comparação, a IA lê cada vaga contra o seu currículo e diz qual combina mais, o que falta e se vale aplicar.
 4. **Monta o currículo e uma carta curta** para a vaga que você escolher. Se faltar informação (um número, o link do seu GitHub ou portfólio), ele pergunta. Os PDFs saem em 3 visuais para você comparar.
 5. **Você revisa e envia**, no site da empresa. O kit só guarda o status das suas candidaturas e avisa quando uma ficar parada.
+
+## A lista mostra só o que vale o seu tempo
+
+- **Vagas antigas ficam de fora.** Por padrão a vaga aparece até 30 dias depois de publicada; de 31 a 60 dias ela fica escondida, e depois de 60 também. Nada some em silêncio: a página diz quantas foram escondidas e por quê, e você pode abri-las.
+- **Presencial e híbrido só perto de você.** O kit pergunta uma vez se você aceita só remoto, a sua cidade, o seu estado ou qualquer lugar do Brasil. Vaga remota aparece sempre.
+- **Cargos vizinhos ficam escondidos.** No design, por exemplo, UX Writer, Content Designer e UX Research. Você muda isso em "Ver ou ajustar meu perfil".
+- **Você vê o que já abriu e o que já enviou.** "Abrir vaga" registra "você abriu em dd/mm" na própria página.
 
 ## O kit acompanha você depois do envio
 
@@ -80,7 +87,7 @@ A primeira execução leva uns 10 minutos (montar o perfil). Depois, `/vagas:ini
 
 ## Onde ficam os seus dados
 
-Tudo fica numa pasta no seu computador: `~/kit-de-vagas` (perfil, vagas lidas, a página `vagas-de-hoje.html`, pacotes, respostas de opinião). Para usar outra pasta, defina `KIT_VAGAS_HOME`. O kit **não guarda nada fora do seu computador** e o Decision Brief não recebe o seu currículo, as vagas nem o seu nome.
+Tudo fica numa pasta no seu computador: `~/kit-de-vagas` (perfil, vagas lidas, a página `vagas-de-hoje.html`, pacotes, respostas de opinião). As marcações que você faz na página ("Já enviei" e outras) ficam só no navegador, e o resumo que você cola no Claude Code é o único jeito de elas chegarem ao kit. Para usar outra pasta, defina `KIT_VAGAS_HOME`. O kit **não guarda nada fora do seu computador** e o Decision Brief não recebe o seu currículo, as vagas nem o seu nome.
 
 ## Para onde o kit faz pedidos de rede
 
@@ -102,6 +109,10 @@ A Gupy vem **ligada**, porque é onde está a maior parte das vagas do Brasil. E
 Cada tela sai de um programa, não da IA, e a lista de vagas é uma página gerada pelo programa, então o link de cada vaga aparece sempre. A IA só apresenta o texto e faz a pergunta com as opções que o programa deu. A leitura de cada vaga roda num subagente que não tem permissão para usar nenhuma ferramenta, porque o texto de uma vaga vem de terceiros e pode conter instruções escondidas. A resposta dele é aceita só num formato fixo, com tamanho limitado e sem links.
 
 Isso reduz o desvio, mas não o elimina: uma instrução em texto é um pedido, não uma garantia. As garantias fortes são as do programa.
+
+## Funcionou para você?
+
+Se o kit funcionou (ou não), [conte em um minuto](https://github.com/Decision-Brief/kit-de-vagas/issues/new?template=funcionou.yml). A conversa é pública, então não escreva dados pessoais. Isso também ajuda a saber se roda em Windows e Linux.
 
 ## Opinião
 

@@ -6,7 +6,7 @@ import {
   confirmarContato, confirmarFato, confirmarTodos, contatoLink, corrigirFato, lacunas, proporFatos, proximoPendente, rejeitarFato, resumoPerfil, salvarContato,
 } from "./lib/perfil.mjs";
 import {
-  acharPorLink, adicionarEmpresa, candidaturas, coletar, importarColada, listar, marcar, salvarAvaliacao, textoParaLeitor,
+  ALCANCES, acharPorLink, adicionarEmpresa, aplicarMarcacoes, candidaturas, cargosEvitados, coletar, importarColada, listar, marcar, salvarAvaliacao, textoParaLeitor,
 } from "./lib/vagas.mjs";
 import { gerarPacote } from "./lib/cv.mjs";
 import {
@@ -14,7 +14,7 @@ import {
 } from "./lib/acompanhar.mjs";
 import { lerPdf } from "./lib/pdf.mjs";
 import {
-  abrirLista, estado, feedbackProxima, feedbackRegistrar, telaCandidaturas, telaComparar, telaEntendi, telaFatosLote, telaSoOlhar, telaVaga,
+  abrirLista, estado, feedbackProxima, feedbackRegistrar, telaCandidaturas, telaComparar, telaEntendi, telaFatosLote, telaPresencial, telaSoOlhar, telaVaga,
 } from "./lib/telas.mjs";
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -92,12 +92,26 @@ const COMANDOS = {
       c.palavrasChave = valor.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 20);
     } else if (chave === "gupy") {
       c.fontes.gupy = sim(valor);
+    } else if (chave === "presencial") {
+      if (!ALCANCES.includes(norm)) throw new Error(`Alcances validos: ${ALCANCES.join(", ")}.`);
+      c.presencial.alcance = norm;
+      if (["cidade", "estado"].includes(norm) && !c.presencial.cidade && (await carregarPerfil()).contato?.local) c.presencial.cidade = (await carregarPerfil()).contato.local;
+    } else if (chave === "cidade") {
+      if (!valor) throw new Error('Diga a cidade, por exemplo: config-set cidade "Barueri, SP".');
+      c.presencial.cidade = valor.slice(0, 80);
+    } else if (chave === "dias") {
+      const [a, b] = valor.split(/[,\s]+/).map(Number);
+      if (![a, b].every(Number.isInteger) || a < 7 || b < a || b > 365) throw new Error("Use: config-set dias <visiveis> <maximo>, por exemplo 30 60 (no minimo 7, e o maximo nao pode ser menor).");
+      c.filtros = { diasVisiveis: a, diasMaximo: b };
+    } else if (chave === "evitar") {
+      c.evitar = norm === "padrao" ? null : norm === "nenhum" ? [] : valor.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 20);
     } else {
-      throw new Error("Chaves validas: areas, nivel, local, palavras, gupy, feedback.");
+      throw new Error("Chaves validas: areas, nivel, local, palavras, gupy, presencial, cidade, dias, evitar, feedback.");
     }
-    c.ultimaColeta = null;
+    // Mudar o que se ve da lista nao exige ler as paginas de vagas de novo; mudar o que se procura exige.
+    if (!["presencial", "cidade", "dias", "evitar"].includes(chave)) c.ultimaColeta = null;
     await salvarConfig(c);
-    saida(c);
+    saida(chave === "presencial" ? { ...c, precisaCidade: ["cidade", "estado"].includes(c.presencial.alcance) && !c.presencial.cidade } : c);
   },
 
   async "ler-pdf"() {
@@ -107,7 +121,7 @@ const COMANDOS = {
   async "perfil-resumo"() {
     const p = await carregarPerfil();
     const c = await carregarConfig();
-    saida({ ...resumoPerfil(p), busca: { areas: c.areas, nivel: c.nivel, local: c.local, gupy: c.fontes.gupy, palavras: c.palavrasChave }, contato: p.contato, fatos: p.fatos.filter((f) => !f.rejeitado).map((f) => ({ id: f.id, tipo: f.tipo, empresa: f.empresa, texto: f.texto, confirmado: f.confirmado })) });
+    saida({ ...resumoPerfil(p), busca: { areas: c.areas, nivel: c.nivel, local: c.local, gupy: c.fontes.gupy, palavras: c.palavrasChave, presencial: c.presencial, dias: c.filtros, evitar: cargosEvitados(c) }, contato: p.contato, fatos: p.fatos.filter((f) => !f.rejeitado).map((f) => ({ id: f.id, tipo: f.tipo, empresa: f.empresa, texto: f.texto, confirmado: f.confirmado })) });
   },
   async "fato-propor"() {
     saida({ propostos: (await proporFatos(await lerJsonStdin())).map((f) => f.id) });
@@ -140,6 +154,12 @@ const COMANDOS = {
   },
   async "abrir-lista"() {
     saida(await abrirLista({ abrirNavegador: !args.includes("--sem-abrir"), revisitar: args.includes("--revisitar") }));
+  },
+  async "tela-presencial"() {
+    saida(await telaPresencial());
+  },
+  async "aplicar-marcacoes"() {
+    saida(await aplicarMarcacoes(await lerStdin()));
   },
   async "tela-so-olhar"() {
     saida(await telaSoOlhar());

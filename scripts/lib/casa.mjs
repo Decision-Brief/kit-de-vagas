@@ -37,11 +37,23 @@ export const CONFIG_PADRAO = {
   ultimaColeta: null,
   feedback: { optin: null, id: null, perguntadas: {} },
   acompanhamento: { gupyPerfil: null, ultimaRevisao: null, contratada: false, parar: false },
+  // alcance de vaga presencial ou hibrida: null (ainda nao perguntado), "remoto", "cidade", "estado" ou "brasil"
+  presencial: { alcance: null, cidade: "" },
+  // ate quantos dias a vaga aparece na lista, e a partir de quantos fica escondida
+  filtros: { diasVisiveis: 30, diasMaximo: 60 },
+  // cargos vizinhos que a pessoa nao quer ver (null = o padrao da area)
+  evitar: null,
+  listasGeradas: 0,
 };
 
 export async function carregarConfig() {
   const c = await lerJson("config.json", CONFIG_PADRAO);
-  return { ...structuredClone(CONFIG_PADRAO), ...c, fontes: { ...CONFIG_PADRAO.fontes, ...c.fontes }, feedback: { ...CONFIG_PADRAO.feedback, ...c.feedback }, acompanhamento: { ...CONFIG_PADRAO.acompanhamento, ...c.acompanhamento } };
+  return {
+    ...structuredClone(CONFIG_PADRAO), ...c,
+    fontes: { ...CONFIG_PADRAO.fontes, ...c.fontes }, feedback: { ...CONFIG_PADRAO.feedback, ...c.feedback },
+    acompanhamento: { ...CONFIG_PADRAO.acompanhamento, ...c.acompanhamento },
+    presencial: { ...CONFIG_PADRAO.presencial, ...c.presencial }, filtros: { ...CONFIG_PADRAO.filtros, ...c.filtros },
+  };
 }
 
 export async function salvarConfig(c) {
