@@ -14,7 +14,7 @@ import {
 } from "./lib/acompanhar.mjs";
 import { lerPdf } from "./lib/pdf.mjs";
 import {
-  abrirLista, estado, feedbackProxima, feedbackRegistrar, telaCandidaturas, telaComparar, telaEntendi, telaFatosLote, telaAfirmativas, telaIngles, telaPresencial, telaSoOlhar, telaVaga,
+  abrirLista, estado, feedbackProxima, feedbackRegistrar, telaCandidaturas, telaComparar, telaEntendi, telaFatosLote, telaAfirmativas, telaIngles, telaPresencial, telaProximaEtapa, telaSoOlhar, telaVaga,
 } from "./lib/telas.mjs";
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -103,16 +103,20 @@ const COMANDOS = {
       const [a, b] = valor.split(/[,\s]+/).map(Number);
       if (![a, b].every(Number.isInteger) || a < 7 || b < a || b > 365) throw new Error("Use: config-set dias <visiveis> <maximo>, por exemplo 30 60 (no minimo 7, e o maximo nao pode ser menor).");
       c.filtros = { diasVisiveis: a, diasMaximo: b };
+    } else if (chave === "semretorno") {
+      const d = Number(valor);
+      if (!Number.isInteger(d) || d < 15 || d > 120) throw new Error("Use: config-set semretorno <dias>, entre 15 e 120 (o padrão é 31).");
+      c.semRetornoDias = d;
     } else if (chave === "ingles" || chave === "afirmativas") {
       if (!["mostrar", "esconder"].includes(norm)) throw new Error(`Use: config-set ${chave} mostrar ou esconder.`);
       c[chave] = norm;
     } else if (chave === "evitar") {
       c.evitar = norm === "padrao" ? null : norm === "nenhum" ? [] : valor.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 20);
     } else {
-      throw new Error("Chaves validas: areas, nivel, local, palavras, gupy, presencial, cidade, dias, evitar, ingles, afirmativas, feedback.");
+      throw new Error("Chaves validas: areas, nivel, local, palavras, gupy, presencial, cidade, dias, semretorno, evitar, ingles, afirmativas, feedback.");
     }
     // Mudar o que se ve da lista nao exige ler as paginas de vagas de novo; mudar o que se procura exige.
-    if (!["presencial", "cidade", "dias", "evitar", "ingles", "afirmativas"].includes(chave)) c.ultimaColeta = null;
+    if (!["presencial", "cidade", "dias", "semretorno", "evitar", "ingles", "afirmativas"].includes(chave)) c.ultimaColeta = null;
     await salvarConfig(c);
     saida(chave === "presencial" ? { ...c, precisaCidade: ["cidade", "estado"].includes(c.presencial.alcance) && !c.presencial.cidade } : c);
   },
@@ -169,6 +173,9 @@ const COMANDOS = {
   },
   async "aplicar-marcacoes"() {
     saida(await aplicarMarcacoes(await lerStdin()));
+  },
+  async "tela-proxima-etapa"() {
+    saida(await telaProximaEtapa(args[0]));
   },
   async "tela-so-olhar"() {
     saida(await telaSoOlhar());

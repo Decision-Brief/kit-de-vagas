@@ -2,6 +2,15 @@
 
 A versão mais nova fica no topo. Para atualizar, veja [Como atualizar](README.md#como-atualizar).
 
+## 0.7.0 (01/12/2026)
+
+- **Página de candidaturas redesenhada.** Grupos por situação (Em andamento, Aguardando, Sem retorno, Recusadas, Preparadas, ainda não enviadas), dias de espera em cada candidatura, vagas da mesma empresa juntas numa linha que abre e "Ver mais" de 10 em 10. Quem espera há mais tempo aparece primeiro. Nada é deduzido: o grupo vem só do status que você marcou e dos dias desde o envio.
+- **Resumo calmo no topo**, sem apontar causa. Depois de **31 dias** sem resposta, a candidatura vai para "Sem retorno" com a nota "pode estar parada". O prazo é ajustável (de 15 a 120 dias) com `config-set semretorno <dias>`. Não há estudo brasileiro que fixe esse número: ele é uma escolha de uso.
+- **Nova pergunta opcional, "Quer ajuda com a próxima etapa?"**, depois de registrar um avanço ("me chamaram", teste, entrevista). Tem a saída "Agora não". O avanço continua sendo registrado como "respondeu", com uma nota curta, sem status novo.
+- **Ajuda em formulários e entrevistas** dentro do kit (antes o kit respondia "isso está fora do kit"). Só com fatos confirmados no perfil. Não responde prova de conhecimento ou de proficiência, porque a nota fica no nome da pessoa e vale para outras empresas.
+- **Gupy:** a tela diz que a vaga lê o perfil da Gupy e que o PDF serve para outras plataformas.
+- A busca, a lista de vagas e o menu **não mudaram**.
+
 ## 0.6.1 (30/11/2026)
 
 - **Quando você já viu todas as vagas do dia**, o kit diz isso com clareza: "Você já viu todas as vagas de hoje", conta quantas combinavam com você, informa a hora em que leu as páginas e avisa que as empresas publicam vagas novas ao longo dos dias, então vale voltar amanhã. A opção recomendada passa a ser "Por hoje é só, volto amanhã" (buscar de novo deixa de ser a sugestão quando você acabou de buscar).

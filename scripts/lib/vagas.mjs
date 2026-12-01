@@ -444,15 +444,24 @@ export async function aplicarMarcacoes(texto) {
 
 export async function candidaturas() {
   const estado = await carregarVagas();
+  const prazo = (await carregarConfig()).semRetornoDias ?? 31;
   const lista = Object.values(estado.vagas)
     .filter((v) => TRATADAS.includes(v.status))
     .sort((a, b) => (b.enviadoEm ?? "").localeCompare(a.enviadoEm ?? ""))
     .map((v) => {
-      const ultima = (v.historico ?? []).at(-1)?.em ?? v.enviadoEm ?? v.ultimaVez;
+      const hist = v.historico ?? [];
+      const ultima = hist.at(-1)?.em ?? v.enviadoEm ?? v.ultimaVez;
       const parada = v.status === "enviado" && ultima && diasEntre(ultima) >= DIAS_PARADA && (v.semRespostaVezes ?? 0) < MAX_PERGUNTAS_SEM_RESPOSTA;
-      return { curto: v.curto, empresa: v.empresa, titulo: v.titulo, url: v.url, status: v.status, enviadoEm: v.enviadoEm ?? null, parada: Boolean(parada), diasSemNovidade: ultima ? diasEntre(ultima) : null };
+      const diasEspera = v.enviadoEm ? diasEntre(v.enviadoEm) : null;
+      // Em que grupo a candidatura aparece na pagina: so depende do status e dos dias desde o envio, nada e deduzido.
+      const grupo = ["respondeu", "visitaram", "aceito"].includes(v.status) ? "andamento"
+        : v.status === "rejeitado" ? "encerrada"
+        : v.status === "preparado" ? "preparada"
+        : diasEspera !== null && diasEspera >= prazo ? "semretorno" : "aguardando";
+      const nota = [...hist].reverse().find((h) => h.status === v.status && h.nota)?.nota ?? null;
+      return { curto: v.curto, empresa: v.empresa, titulo: v.titulo, url: v.url, status: v.status, enviadoEm: v.enviadoEm ?? null, parada: Boolean(parada), diasSemNovidade: ultima ? diasEntre(ultima) : null, diasEspera, grupo, nota };
     });
-  return { total: lista.length, paradas: lista.filter((c) => c.parada), lista };
+  return { total: lista.length, paradas: lista.filter((c) => c.parada), lista, prazo };
 }
 
 export { CASA };

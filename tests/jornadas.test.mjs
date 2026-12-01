@@ -997,3 +997,55 @@ test("LISTA VAZIA · viu tudo e já leu hoje: diz 'volte amanhã', recomenda par
   assert.match(html, /você já viu as 3 que combinam/);
   assert.match(html, /volte amanhã/);
 });
+
+test("CANDIDATURAS · grupos por situação, dias de espera, empresa junta, 'Ver mais' e prazo ajustável", () => {
+  const c = novaCasa();
+  c.k("config-set", "areas", "backend");
+  semearVagas(c, 16, (i) => {
+    if (i === 1) return { status: "respondeu", enviadoEm: dia(5), historico: [{ em: dia(5), status: "respondeu", nota: "Entrevista por IA feita" }] };
+    if (i === 2) return { status: "rejeitado", enviadoEm: dia(10) };
+    if (i === 3) return { status: "preparado" };
+    if (i <= 5) return { status: "enviado", enviadoEm: dia(40), empresa: "Asaas" };   // 2 vagas da mesma empresa, passaram de 31 dias
+    return { status: "enviado", enviadoEm: dia(i), empresa: `Empresa ${i}` };           // 6 a 16 dias: aguardando
+  });
+  let t = c.k("candidaturas").dado;
+  conferirTela("candidaturas", t);
+  assert.match(t.pergunta, /1 em andamento/);
+  assert.match(t.pergunta, /11 aguardando/);
+  assert.match(t.pergunta, /2 sem retorno/);
+  assert.match(t.pergunta, /1 recusada/);
+  assert.match(t.pergunta, /1 preparada/);
+  let html = readFileSync(c.arq("candidaturas.html"), "utf8");
+  for (const g of ["Em andamento", "Aguardando", "Sem retorno", "Recusadas", "Preparadas, ainda não enviadas"]) assert.match(html, new RegExp(g));
+  assert.match(html, /passaram de 31 dias sem retorno/);          // resumo calmo, sem culpar ninguém
+  assert.match(html, /Entrevista por IA feita/);                  // a nota do avanço aparece em "Em andamento"
+  assert.match(html, /Asaas · 2 vagas/);                          // mesma empresa vira uma linha
+  assert.match(html, /enviadas há 40 dias/);
+  assert.match(html, /Travou num formulário ou numa entrevista\?/);
+  assert.doesNotMatch(html, /não é pra mim|culpa/i);
+  // "Ver mais": 11 vagas aguardando = 11 linhas; so 10 visiveis de inicio
+  assert.match(html, /Ver mais \(1\)/);
+  assert.equal((html.match(/<li hidden data-extra/g) ?? []).length, 1);
+  // prazo ajustável: com 60 dias, as 2 da Asaas voltam para "Aguardando"
+  assert.equal(c.k("config-set", "semretorno", "60").ok, true);
+  t = c.k("candidaturas").dado;
+  assert.doesNotMatch(t.pergunta, /sem retorno/);
+  assert.equal(c.k("config-set", "semretorno", "3").ok, false);
+  assert.equal(c.k("config-set", "semretorno", "abc").ok, false);
+  assert.equal(c.lerJson("config.json").semRetornoDias, 60);
+});
+
+test("PRÓXIMA ETAPA · pergunta opcional com saída fácil, e 'respondeu' continua o único registro de avanço", () => {
+  const c = novaCasa();
+  c.k("config-set", "areas", "backend");
+  const vagas = semearVagas(c, 3, (i) => (i === 1 ? { status: "enviado", enviadoEm: dia(2) } : {}));
+  assert.equal(c.k("marcar", vagas[0].curto, "respondeu", "Fez o teste de cultura").ok, true);
+  const t = c.k("tela-proxima-etapa", vagas[0].curto).dado;
+  conferirTela("proxima-etapa", t);
+  assert.match(t.pergunta, /Quer ajuda com a próxima etapa\?/);
+  assert.deepEqual(t.opcoes.map((o) => o.rotulo), ["Sim, vou colar a pergunta", "Agora não"]);
+  assert.equal(t.opcoes[0].procedimento, "ajudar-processo");
+  assert.equal(t.opcoes[1].procedimento, "menu-depois");
+  const cand = c.k("candidaturas").dado;
+  assert.match(cand.pergunta, /1 em andamento/);
+});

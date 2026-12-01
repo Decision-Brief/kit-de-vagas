@@ -6,11 +6,14 @@ Feito por Felipe Ribeiro, designer de produto e fundador do [Decision Brief](htt
 
 > **Atenção: use o Claude Code, não o chat.** No app do Claude, é a aba **Code**. Ou o terminal. No chat comum o kit não funciona.
 
-## Novidades (versão 0.6.1)
+## Novidades (versão 0.7.0)
 
-- Quando você já viu todas as vagas do dia, o kit avisa com clareza ("volte amanhã") em vez de mostrar uma lista vazia.
-- Cada vaga mostra se é **Remoto, Híbrido ou Presencial**.
-- Etiqueta para **vaga em inglês** ou que **pede inglês fluente**, e para **vaga afirmativa**. O kit pergunta uma vez se você quer vê-las ou escondê-las.
+- **Página de candidaturas nova:** em vez de uma lista corrida, ela separa **Em andamento**, **Aguardando**, **Sem retorno**, **Recusadas** e **Preparadas**, e diz há quantos dias cada candidatura espera.
+- **Vagas da mesma empresa ficam juntas** numa linha que abre, e cada grupo mostra 10 de cada vez com "Ver mais".
+- Um **resumo calmo no topo** ("As empresas costumam levar semanas para responder"). Depois de 31 dias sem resposta, a candidatura vai para "Sem retorno". O prazo é ajustável.
+- **"Quer ajuda com a próxima etapa?"** aparece quando você conta que foi chamada para uma etapa. É uma pergunta opcional, com "Agora não".
+- O kit agora **ajuda em formulários e entrevistas**, só com o que você confirmou no seu perfil. Ele não responde provas de conhecimento ou de proficiência.
+- Na Gupy, o kit explica em uma frase que a vaga lê o perfil dela, e que o PDF serve para outras plataformas.
 
 Lista completa de todas as versões: [CHANGELOG](CHANGELOG.md). **Já instalou? [Veja como atualizar](#como-atualizar).**
 

@@ -328,39 +328,139 @@ export function abrir(caminho) {
 }
 
 // ---------- pagina das candidaturas ----------
-const ROTULO_STATUS = { preparado: "Preparada", enviado: "Enviada", visitaram: "Visualizada", respondeu: "Respondeu", rejeitado: "Rejeitada", aceito: "Aceita" };
+const ROTULO_STATUS = { preparado: "Preparada", enviado: "Enviada", visitaram: "Visualizada", respondeu: "Respondeu", rejeitado: "Recusada", aceito: "Aceita" };
 export const dataBR = (iso) => (iso ? String(iso).split("-").reverse().join("/") : "sem data");
 
-export function htmlCandidaturas({ lista, data }) {
-  const cont = {};
-  for (const c of lista) cont[c.status] = (cont[c.status] ?? 0) + 1;
-  const resumo = Object.entries(cont).map(([st, n]) => `${n} ${ROTULO_STATUS[st] ? ROTULO_STATUS[st].toLowerCase() : st}`).join(" · ");
-  const paradas = lista.filter((c) => c.parada).length;
-  const cards = lista.map((c, i) => {
-    const link = linkSeguro(c.url);
-    const destaque = c.status === "respondeu" || c.status === "aceito";
-    const chips = [
-      `<span class="chip ${destaque ? "nota" : ""}">${escHtml(ROTULO_STATUS[c.status] ?? c.status)}</span>`,
-      c.enviadoEm ? `<span class="chip">enviada em ${escHtml(dataBR(c.enviadoEm))}</span>` : "",
-      c.parada ? `<span class="chip warn">${escHtml(String(c.diasSemNovidade))} dias sem novidade: vale conferir</span>` : "",
-    ].join("");
-    return `<li class="job">
-  <h2>${escHtml(c.titulo)}</h2>
+const POR_PAGINA = 10;
+const GRUPOS_CAND = [
+  { id: "andamento", titulo: "Em andamento", nota: "" },
+  { id: "aguardando", titulo: "Aguardando", nota: "Dentro do prazo comum de espera." },
+  { id: "semretorno", titulo: "Sem retorno", nota: "Passou do prazo. A empresa pode ter preenchido a vaga, ou só não respondeu." },
+  { id: "encerrada", titulo: "Recusadas", nota: "" },
+  { id: "preparada", titulo: "Preparadas, ainda não enviadas", nota: "" },
+];
+
+const CSS_CAND = `
+[hidden]{display:none!important}
+.job h3{font-size:17px;line-height:1.3;margin:0}
+.sum{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 8px}
+.sum .big{font:600 20px/1.3 Georgia,"Times New Roman",serif;margin:0 0 6px}
+.sum p{margin:0;color:var(--soft);font-size:15px}
+.ajuda{color:var(--soft);font-size:14px;margin:0 0 16px}
+.grp{margin-top:24px}
+.grp>h2{display:flex;align-items:baseline;gap:8px;font:600 18px/1.2 Georgia,"Times New Roman",serif;margin:0 0 8px}
+.grp>h2 .n{font:700 14px/1 system-ui,sans-serif;color:var(--soft)}
+.grp>.gnota{color:var(--soft);font-size:14px;margin:0 0 8px}
+.grp .jobs{gap:8px}
+details.emp{background:var(--paper);border:1px solid var(--line);border-radius:10px}
+details.emp summary{list-style:none;cursor:pointer;padding:12px 16px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;min-height:44px}
+details.emp summary::-webkit-details-marker{display:none}
+details.emp summary h3{font-size:17px;margin:0}
+details.emp .tw{font-size:14px;color:var(--teal);font-weight:700}
+details.emp[open] .tw::after{content:" ▴"}
+details.emp:not([open]) .tw::after{content:" ▾"}
+.emp .inner{border-top:1px solid var(--line);padding:4px 16px 8px;list-style:none;margin:0}
+.emp .it{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:8px 0;font-size:14px;border-bottom:1px dashed var(--line)}
+.emp .it:last-child{border-bottom:0}
+.emp .it span{color:var(--soft);white-space:nowrap}
+.emp .it a{color:var(--teal);font-weight:700;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;min-height:32px;padding:0 8px}
+@media (max-width:560px){.emp .it a{min-height:44px}.emp .it{flex-wrap:wrap}}
+.more{display:block;width:100%;margin-top:10px;background:transparent;border:1px solid var(--line);border-radius:8px;color:var(--teal);font:700 14px/1 system-ui,sans-serif;padding:12px;cursor:pointer;min-height:44px}
+.more:focus-visible,details.emp summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+`;
+
+// O grupo de cada candidatura vem de vagas.mjs (candidaturas()). Aqui so se desenha.
+function resumoCalmo(lista, prazo) {
+  const n = (g) => lista.filter((c) => c.grupo === g).length;
+  const and = n("andamento"), ag = n("aguardando"), sem = n("semretorno"), enc = n("encerrada"), prep = n("preparada");
+  const partes = [`${and} em andamento`, `${ag} esperando`];
+  if (sem) partes.push(`${sem} sem retorno`);
+  if (enc) partes.push(`${enc} recusada${enc > 1 ? "s" : ""}`);
+  if (prep) partes.push(`${prep} preparada${prep > 1 ? "s" : ""}`);
+  const esperas = lista.filter((c) => c.grupo === "aguardando" || c.grupo === "semretorno").map((c) => c.diasEspera ?? 0);
+  const maior = esperas.length ? Math.max(...esperas) : 0;
+  let texto;
+  if (sem) texto = `${sem} passaram de ${prazo} dias sem retorno. É comum a vaga já ter sido preenchida ou a empresa não responder. Seguir enviando é razoável. Se quiser, peça no chat para a gente olhar o currículo juntos.`;
+  else if (esperas.length && maior < 15) texto = "As empresas costumam levar semanas para responder. Ainda é cedo para tirar conclusões.";
+  else if (esperas.length) texto = `Ainda dentro do que é comum esperar. Depois de ${prazo} dias, a candidatura vai para "Sem retorno".`;
+  else texto = "Nada esperando resposta agora.";
+  return { titulo: `${lista.length} candidatura${lista.length === 1 ? "" : "s"}. ${partes.join(", ")}.`, texto };
+}
+
+let seqCand = 0;
+function cardCand(c) {
+  const i = seqCand++;
+  const link = linkSeguro(c.url);
+  const chips = [];
+  if (c.grupo === "andamento") {
+    chips.push(`<span class="chip nota">${escHtml(ROTULO_STATUS[c.status] ?? c.status)}</span>`);
+    if (c.nota) chips.push(`<span class="chip">${escHtml(String(c.nota).slice(0, 90))}</span>`);
+  } else if (c.grupo === "semretorno") chips.push(`<span class="chip warn">sem retorno há ${c.diasEspera} dias · pode estar parada</span>`);
+  else if (c.grupo === "aguardando") chips.push(`<span class="chip">enviada ${escHtml(textoIdade(c.diasEspera))}</span>`);
+  else chips.push(`<span class="chip">${escHtml(ROTULO_STATUS[c.status] ?? c.status)}${c.enviadoEm ? ` · enviada em ${escHtml(dataBR(c.enviadoEm))}` : ""}</span>`);
+  return `<li class="job">
+  <h3>${escHtml(c.titulo)}</h3>
   <div class="sub">${escHtml(c.empresa)}</div>
-  <div class="chips">${chips}</div>
+  <div class="chips">${chips.join("")}</div>
   ${link ? `<a class="go" href="${escHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vaga ${i + 1}: ${escHtml(c.titulo)}, ${escHtml(c.empresa)} (abre em outra aba)">Abrir vaga ↗</a>` : ""}
 </li>`;
+}
+
+// Vagas da mesma empresa, no mesmo grupo, viram uma linha que abre.
+function unidadesDoGrupo(itens) {
+  const porEmpresa = new Map();
+  for (const c of itens) porEmpresa.set(c.empresa, [...(porEmpresa.get(c.empresa) ?? []), c]);
+  return [...porEmpresa.values()].map((l) => {
+    if (l.length === 1) return cardCand(l[0]);
+    const dias = l.map((c) => c.diasEspera).filter((d) => d !== null);
+    const [mn, mx] = dias.length ? [Math.min(...dias), Math.max(...dias)] : [null, null];
+    const faixa = l[0].grupo === "andamento" || mn === null ? "" : mn === mx ? `enviadas ${textoIdade(mn)}` : mn === 0 ? `enviadas de hoje até há ${mx} dias` : `enviadas há ${mn} a ${mx} dias`;
+    const linhas = l.map((c) => {
+      const link = linkSeguro(c.url);
+      const quando = c.grupo === "andamento" ? (ROTULO_STATUS[c.status] ?? c.status) : textoIdade(c.diasEspera);
+      return `<li class="it"><div>${escHtml(c.titulo)}</div><span>${escHtml(quando)}</span>${link ? `<a href="${escHtml(link)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir vaga ${++seqCand}: ${escHtml(c.titulo)}, ${escHtml(c.empresa)} (abre em outra aba)">Abrir ↗</a>` : ""}</li>`;
+    }).join("");
+    return `<li><details class="emp"><summary><h3>${escHtml(l[0].empresa)} · ${l.length} vagas</h3><span class="tw">ver as vagas</span><div class="sub">${escHtml(faixa)}</div></summary><ul class="inner">${linhas}</ul></details></li>`;
+  });
+}
+
+export function htmlCandidaturas({ lista, data, prazo = 31 }) {
+  seqCand = 0;
+  const r = resumoCalmo(lista, prazo);
+  const secoes = GRUPOS_CAND.map((g) => {
+    const itens = lista.filter((c) => c.grupo === g.id);
+    if (!itens.length) return "";
+    // quem espera ha mais tempo aparece primeiro
+    if (g.id === "aguardando" || g.id === "semretorno") itens.sort((a, b) => (b.diasEspera ?? 0) - (a.diasEspera ?? 0));
+    const un = unidadesDoGrupo(itens);
+    const lis = un.map((u, k) => (k < POR_PAGINA ? u : u.replace(/^<li/, "<li hidden data-extra"))).join("\n");
+    const resto = un.length - POR_PAGINA;
+    return `<section class="grp" data-g="${g.id}">
+<h2>${escHtml(g.titulo)} <span class="n">${itens.length}</span></h2>
+${g.nota ? `<p class="gnota">${escHtml(g.nota)}</p>` : ""}
+<ol class="jobs">
+${lis}
+</ol>
+${resto > 0 ? `<button class="more" type="button" data-resto="${resto}">Ver mais (${resto})</button>` : ""}
+</section>`;
   }).join("\n");
   return `<!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minhas candidaturas · Kit de Vagas</title><style>${CSS}</style></head>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minhas candidaturas · Kit de Vagas</title><style>${CSS}${CSS_CAND}</style><noscript><style>.job[hidden]{display:grid!important}li[hidden]:not(.job){display:list-item!important}</style></noscript></head>
 <body><main>
 <h1>Minhas candidaturas</h1>
-<p class="meta">${lista.length} candidatura${lista.length === 1 ? "" : "s"}${resumo ? ` · ${escHtml(resumo)}` : ""}${paradas ? ` · ${paradas} parada${paradas > 1 ? "s" : ""} há mais de 7 dias` : ""} · ${escHtml(data)}</p>
-<ol class="jobs">
-${cards}
-</ol>
+<p class="meta">${escHtml(data)}</p>
+<div class="sum"><p class="big">${escHtml(r.titulo)}</p><p>${escHtml(r.texto)}</p></div>
+<p class="ajuda">Travou num formulário ou numa entrevista? Volte ao chat do Claude, cole a pergunta e peça ajuda. Eu respondo só com o que você confirmou no seu perfil.</p>
+${secoes}
 <footer>Gerada no seu computador pelo Kit de Vagas. As candidaturas ficam só no seu computador. Se mudou algo no Claude Code, recarregue esta página.</footer>
-</main></body></html>
+</main>
+<script>
+document.addEventListener("click",function(e){var b=e.target.closest(".more");if(!b)return;
+var g=b.closest(".grp");var ocultos=[].slice.call(g.querySelectorAll("[data-extra]")).filter(function(x){return x.hidden});
+ocultos.slice(0,${POR_PAGINA}).forEach(function(x){x.hidden=false});
+var resto=ocultos.length-${POR_PAGINA};if(resto>0){b.textContent="Ver mais ("+resto+")"}else{b.remove()}});
+</script>
+</body></html>
 `;
 }
 

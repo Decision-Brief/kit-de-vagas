@@ -46,6 +46,8 @@ export const CONFIG_PADRAO = {
   // vagas escritas em ingles e vagas afirmativas: null (ainda nao perguntado), "mostrar" ou "esconder"
   ingles: null,
   afirmativas: null,
+  // a partir de quantos dias sem resposta uma candidatura enviada vai para "Sem retorno"
+  semRetornoDias: 31,
   listasGeradas: 0,
 };
 

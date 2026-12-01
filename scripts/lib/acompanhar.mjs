@@ -100,7 +100,7 @@ export async function telaGupyPerfil(v) {
   return {
     tela: "gupy-perfil",
     curto: v.curto,
-    texto: `${v.titulo} · ${v.empresa}\nEsta vaga é na Gupy. Ela usa o perfil que você preenche lá, não um PDF. Seu perfil na Gupy já está atualizado?`,
+    texto: `${v.titulo} · ${v.empresa}\nEsta vaga é na Gupy. Ela lê o perfil que você preenche lá; o PDF do currículo serve para vagas de outras plataformas. Seu perfil na Gupy já está atualizado?`,
     opcoes: [
       op("atualizar", "Não, quero atualizar agora", { recomendada: true, procedimento: "orientar-gupy", curto: v.curto }),
       op("ja", "Já está atualizado", { comando: "gupy-perfil atualizado", depois: { procedimento: "tela-vaga", curto: v.curto } }),

@@ -339,13 +339,15 @@ export async function telaFatosLote() {
 export async function telaCandidaturas() {
   const c = await candidaturas();
   if (!c.total) return { tela: "candidaturas", texto: "Nenhuma candidatura ainda. Quando você enviar uma, volte e diga \"enviei\".", opcoes: [op("menu", "Voltar ao menu", { recomendada: true }), op("sair", "Por hoje é só", { procedimento: "sair" })] };
-  const arquivo = await escreverCandidaturas({ lista: c.lista, data: dataBR() });
+  const arquivo = await escreverCandidaturas({ lista: c.lista, data: dataBR(), prazo: c.prazo });
   const aberta = abrir(arquivo);
+  const NOME_GRUPO = { andamento: "em andamento", aguardando: "aguardando", semretorno: "sem retorno", encerrada: "recusada", preparada: "preparada" };
+  const PLURAL = { encerrada: "recusadas", preparada: "preparadas" };
   const cont = {};
-  for (const x of c.lista) cont[x.status] = (cont[x.status] ?? 0) + 1;
-  const resumo = Object.entries(cont).map(([st, n]) => `${n} ${st}`).join(", ");
-  const linhas = c.lista.slice(0, 8).map((x) => `${x.status.padEnd(12)} ${cortar(`${x.titulo} · ${x.empresa}`, 52)}${x.parada ? `  (${x.diasSemNovidade} dias sem novidade)` : ""}`);
-  const texto = [`Suas candidaturas · ${c.total}`, "", ...linhas, ...(c.total > 8 ? [`… e mais ${c.total - 8}`] : [])].join("\n");
+  for (const x of c.lista) cont[x.grupo] = (cont[x.grupo] ?? 0) + 1;
+  const resumo = Object.keys(NOME_GRUPO).filter((g) => cont[g]).map((g) => `${cont[g]} ${cont[g] > 1 && PLURAL[g] ? PLURAL[g] : NOME_GRUPO[g]}`).join(", ");
+  const linhas = c.lista.slice(0, 8).map((x) => `${(NOME_GRUPO[x.grupo] ?? x.grupo).padEnd(12)} ${cortar(`${x.titulo} · ${x.empresa}`, 52)}${x.diasEspera !== null && x.grupo !== "andamento" ? `  (${x.diasEspera === 0 ? "hoje" : `${x.diasEspera} dias`})` : ""}`);
+  const texto = [`Suas candidaturas · ${c.total} (${resumo})`, "", ...linhas, ...(c.total > 8 ? [`… e mais ${c.total - 8}`] : [])].join("\n");
   const curta = `${aberta ? "Abri suas candidaturas no navegador" : "Abra suas candidaturas no navegador"}: ${arquivo}  •  ${c.total} candidaturas (${resumo})${c.paradas.length ? `  •  ${c.paradas.length} parada${c.paradas.length > 1 ? "s" : ""} há mais de ${DIAS_PARADA} dias` : ""}. O que prefere?`;
   return {
     tela: "candidaturas",
@@ -356,6 +358,22 @@ export async function telaCandidaturas() {
       ...(c.paradas.length ? [op("atualizar", `Atualizar as ${c.paradas.length} paradas`, { recomendada: true, procedimento: "atualizar-candidaturas" })] : []),
       op("menu", "Voltar ao menu", { recomendada: !c.paradas.length }),
       op("sair", "Por hoje é só", { procedimento: "sair" }),
+    ],
+  };
+}
+
+// Depois de um avanco ("me chamaram", teste, entrevista): uma pergunta opcional, com saida facil.
+export async function telaProximaEtapa(curto) {
+  const v = acharPorCurto(await carregarVagas(), curto);
+  const quem = v ? `${v.titulo} · ${v.empresa}` : "esta candidatura";
+  return {
+    tela: "proxima-etapa",
+    curto,
+    pergunta: `Anotei o avanço em ${quem}. Quer ajuda com a próxima etapa?`,
+    texto: `Anotei o avanço em ${quem}. Quer ajuda com a próxima etapa?`,
+    opcoes: [
+      op("sim", "Sim, vou colar a pergunta", { recomendada: true, procedimento: "ajudar-processo", curto }),
+      op("depois", "Agora não", { procedimento: "menu-depois" }),
     ],
   };
 }
