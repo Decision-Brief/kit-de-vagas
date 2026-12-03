@@ -2,6 +2,11 @@
 
 A versão mais nova fica no topo. Para atualizar, veja [Como atualizar](README.md#como-atualizar).
 
+## 0.9.0 (03/12/2026)
+
+- **Convite opcional para ajudar a testar outro produto, o Decision Brief.** Aparece na página de vagas **só depois que você marca a primeira candidatura como enviada**, e em destaque no README. É um link com identificação de origem; o kit não envia nada seu. O teste é sem conta, com uns 8 minutos, e tem a política de privacidade do Decision Brief.
+- A busca, o currículo e o menu **não mudaram**.
+
 ## 0.8.0 (03/12/2026)
 
 - **Convite opcional para contar como foi, no GitHub.** Depois de uma resposta positiva a "O currículo ficou fiel?" ou "Você indicaria?", o kit mostra um link para contar em um minuto. Quando você conta que **foi chamada para uma etapa**, mostra o mesmo convite. Quando conta que **foi contratada**, mostra um convite de depoimento e o pedido de uma estrela. Cada convite aparece **uma vez** e só se você quiser clicar. O kit não envia nada sozinho; as suas respostas às perguntas continuam só no seu computador.

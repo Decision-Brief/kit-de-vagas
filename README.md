@@ -44,6 +44,11 @@ Está perdendo tempo abrindo vaga que nem combina com você? O kit lê as vagas 
 
 **A primeira vez leva uns 10 minutos**, porque o kit monta o seu perfil. Depois, `/vagas:inicio` abre um menu com 4 opções.
 
+> [!TIP]
+> **Me ajuda a testar outro produto?** O Kit de Vagas é de graça e saiu do mesmo lugar que o **Decision Brief**, um produto que estou construindo para registrar decisões difíceis (como escolher entre duas ofertas) num documento claro. Preciso ver pessoas de verdade usando, porque sozinho eu não enxergo onde elas travam. É **sem conta** e leva uns 8 minutos. Crítica ajuda mais que elogio.
+>
+> **[Quero ajudar no teste](https://decision-brief.com/teste?utm_source=kit-de-vagas&utm_medium=github&utm_campaign=teste-de-usabilidade&origem=kit-github)**
+
 Deu certo? Uma [estrela no GitHub](https://github.com/Decision-Brief/kit-de-vagas) ajuda outras pessoas a achar o kit. Travou? [Conte aqui](https://github.com/Decision-Brief/kit-de-vagas/issues/new?template=funcionou.yml) (é público: sem nome nem dados pessoais).
 
 ## O que ele faz, em 5 passos
@@ -56,9 +61,10 @@ Deu certo? Uma [estrela no GitHub](https://github.com/Decision-Brief/kit-de-vaga
 
 **A regra que não muda:** só entra no currículo o que **você confirmou**. Antes de montar o PDF, o kit mostra os fatos que leu do seu currículo numa tela só, e você responde "Todos certos", "Corrigir um" ou "Mais tarde" (como conferir um cadastro antes de enviar). Se você não souber medir um resultado, ele fica sem número. O kit nunca inventa.
 
-## Novidades (versão 0.8.0)
+## Novidades (versão 0.9.0)
 
-- **Contar como foi ficou mais fácil.** Quando você responde uma pergunta do kit, ou conta que foi chamada para uma etapa ou que conseguiu a vaga, ele mostra um link opcional para você contar em um minuto no GitHub. Nada é enviado sozinho.
+- **Convite para testar outro produto.** Depois que você envia a primeira candidatura, a página de vagas mostra um pedido opcional para ajudar a testar o Decision Brief (sem conta, uns 8 minutos). O mesmo pedido está aqui no README. É só um link: o kit não envia nada.
+- **Contar como foi ficou mais fácil** (versão 0.8.0). Quando você responde uma pergunta do kit, ou conta que foi chamada para uma etapa ou que conseguiu a vaga, ele mostra um link opcional para você contar em um minuto no GitHub. Nada é enviado sozinho.
 - **Este README ficou mais curto:** a instalação vem primeiro, e o resto fica em seções que você abre se quiser.
 
 Todas as versões: [CHANGELOG](CHANGELOG.md). **Já instalou? [Veja como atualizar](#como-atualizar).**

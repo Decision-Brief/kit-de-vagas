@@ -212,6 +212,7 @@ ${blocoEnviadas(enviadas)}
 <h2 id="como-t">Como esta lista foi feita</h2>
 <p>As vagas vêm de páginas e de APIs públicas de vagas das empresas, e a lista completa está no README do projeto. O código é aberto para ler e adaptar para uso pessoal, e não pode ser revendido. Cada site tem os próprios termos, e a Gupy restringe a cópia automatizada de vagas. As suas marcações ficam só no seu navegador.</p>
 </section>
+${enviadas.length ? blocoTeste() : ""}
 ${mostrarApoio ? blocoApoio() : ""}
 <section class="card produto" aria-labelledby="prod-t">
 <h2 id="prod-t">Conheça o Decision Brief</h2>
@@ -233,6 +234,17 @@ ${mostrarApoio ? blocoApoio() : ""}
 <footer>Gerada no seu computador pelo Kit de Vagas. Volte ao Claude Code para comparar ou montar o currículo. Se mudou algo lá, recarregue esta página.</footer>
 </main><script>${SCRIPT}</script></body></html>
 `;
+}
+
+// Convite opcional, so depois que a pessoa ja enviou uma candidatura (o kit ja entregou valor). O kit nao envia nada: e so um link.
+const LINK_TESTE = "https://decision-brief.com/teste?utm_source=kit-de-vagas&utm_medium=lista&utm_campaign=teste-de-usabilidade&origem=kit-lista";
+function blocoTeste() {
+  return `<section class="card produto" aria-labelledby="teste-t">
+<h2 id="teste-t">Posso te pedir um favor?</h2>
+<p>Você já enviou uma candidatura, então o kit fez a parte dele. Agora estou testando outro produto, o Decision Brief, e preciso ver pessoas de verdade usando, porque sozinho eu não enxergo onde elas travam. É sem conta e leva uns 8 minutos. Crítica ajuda mais que elogio.</p>
+<a class="go2" href="${escHtml(LINK_TESTE)}" target="_blank" rel="noopener noreferrer">Quero ajudar no teste<span class="sr"> (abre em outra aba)</span> ↗</a>
+<p class="dica">O teste é do Decision Brief e tem a política dele. O kit não envia nada seu.</p>
+</section>`;
 }
 
 function blocoApoio() {
