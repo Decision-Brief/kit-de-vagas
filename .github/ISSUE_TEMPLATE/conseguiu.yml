@@ -1,0 +1,39 @@
+name: Consegui uma entrevista ou uma vaga
+description: Conte em um minuto o que aconteceu. Seu caso pode ajudar outras pessoas e mostra o que vale melhorar.
+title: "Consegui: "
+labels: ["feedback", "resultado"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Que bom! Esta conversa é pública: **não escreva** seu nome completo, e-mail, telefone nem o nome da empresa.
+  - type: dropdown
+    id: resultado
+    attributes:
+      label: O que aconteceu?
+      options:
+        - Fui chamada(o) para uma entrevista ou teste
+        - Passei de etapa
+        - Recebi uma oferta
+        - Fui contratada(o)
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Qual é a sua área?
+      options:
+        - Desenvolvimento
+        - Design
+        - Produto
+        - Dados
+        - Outra
+    validations:
+      required: true
+  - type: textarea
+    id: ajudou
+    attributes:
+      label: O que do kit ajudou?
+      description: Uma frase já ajuda. Pode ser achar a vaga, o currículo, a carta ou saber quando seguir em frente.
+    validations:
+      required: false

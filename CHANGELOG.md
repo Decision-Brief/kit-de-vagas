@@ -2,6 +2,13 @@
 
 A versão mais nova fica no topo. Para atualizar, veja [Como atualizar](README.md#como-atualizar).
 
+## 0.8.0 (03/12/2026)
+
+- **Convite opcional para contar como foi, no GitHub.** Depois de uma resposta positiva a "O currículo ficou fiel?" ou "Você indicaria?", o kit mostra um link para contar em um minuto. Quando você conta que **foi chamada para uma etapa**, mostra o mesmo convite. Quando conta que **foi contratada**, mostra um convite de depoimento e o pedido de uma estrela. Cada convite aparece **uma vez** e só se você quiser clicar. O kit não envia nada sozinho; as suas respostas às perguntas continuam só no seu computador.
+- **Novo formulário no GitHub, "Consegui uma entrevista ou uma vaga"**, sem nome, e-mail nem empresa.
+- **README mais curto:** a instalação vem logo depois da apresentação e diz claramente que é preciso uma conta do Claude com o Claude Code. O resto ficou em seções que se abrem com um clique, com linguagem mais simples.
+- A busca, a lista de vagas e o currículo **não mudaram**.
+
 ## 0.7.0 (01/12/2026)
 
 - **Página de candidaturas redesenhada.** Grupos por situação (Em andamento, Aguardando, Sem retorno, Recusadas, Preparadas, ainda não enviadas), dias de espera em cada candidatura, vagas da mesma empresa juntas numa linha que abre e "Ver mais" de 10 em 10. Quem espera há mais tempo aparece primeiro. Nada é deduzido: o grupo vem só do status que você marcou e dos dias desde o envio.

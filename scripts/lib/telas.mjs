@@ -411,5 +411,22 @@ export async function feedbackRegistrar(id, resposta) {
     await mkdir(CASA, { recursive: true });
     await appendFile(join(CASA, "feedback.jsonl"), JSON.stringify({ pergunta: id, resposta, em: hoje(), kit: config.feedback.id }) + "\n");
   }
-  return { ok: true, guardadoSo: "no seu computador" };
+  const convite = resposta && ["sim", "quase", "com-certeza", "talvez"].includes(resposta) && (id === "fiel" || id === "indicaria")
+    ? { texto: "Se quiser, conte isso em um minuto no GitHub. Ajuda outras pessoas a decidir e me ajuda a melhorar o kit. A conversa é pública: sem nome, e-mail nem empresa.", link: `${REPO_URL}/issues/new?template=funcionou.yml` }
+    : null;
+  return { ok: true, guardadoSo: "no seu computador", convite };
+}
+
+// Convite opcional a contar no GitHub, uma vez por marco. O kit nao envia nada: so mostra o link.
+export async function feedbackMarco(marco) {
+  if (!["respondeu", "aceito"].includes(marco)) throw new Error("Marco invalido: use respondeu ou aceito.");
+  const config = await carregarConfig();
+  const chave = `marco-${marco}`;
+  if (config.feedback.perguntadas[chave]) return { convite: null };
+  config.feedback.perguntadas[chave] = hoje();
+  await salvarConfig(config);
+  const publico = "A conversa é pública: sem nome, e-mail nem empresa.";
+  return marco === "aceito"
+    ? { convite: { texto: `Parabéns! Se quiser, conte em uma linha no GitHub o que ajudou. Seu caso pode ajudar outras pessoas. ${publico}`, link: `${REPO_URL}/issues/new?template=conseguiu.yml`, estrela: `Se o kit ajudou, uma estrela também ajuda outras pessoas a achar: ${REPO_URL}` } }
+    : { convite: { texto: `Que bom que te chamaram! Se quiser, conte em um minuto como foi. ${publico}`, link: `${REPO_URL}/issues/new?template=conseguiu.yml`, estrela: null } };
 }

@@ -1049,3 +1049,30 @@ test("PRÓXIMA ETAPA · pergunta opcional com saída fácil, e 'respondeu' conti
   const cand = c.k("candidaturas").dado;
   assert.match(cand.pergunta, /1 em andamento/);
 });
+
+test("CONVITE AO GITHUB · opcional, uma vez por marco, e nada sai do computador", () => {
+  const c = novaCasa();
+  const { k } = c;
+  // resposta positiva a "fiel" traz o convite; "pular" e "nao" nao trazem
+  const sim = k("feedback-registrar", "fiel", "sim").dado;
+  assert.match(sim.convite.link, /issues\/new\?template=funcionou\.yml$/);
+  assert.match(sim.convite.texto, /sem nome, e-mail nem empresa/);
+  assert.equal(k("feedback-registrar", "facil", "pular").dado.convite, null, "pular nao convida");
+  assert.equal(k("feedback-registrar", "indicaria", "dificilmente").dado.convite, null, "resposta negativa nao convida");
+
+  // marcos: respondeu e aceito convidam uma vez cada
+  const r = k("feedback-marco", "respondeu").dado;
+  assert.match(r.convite.link, /template=conseguiu\.yml$/);
+  assert.match(r.convite.texto, /Que bom que te chamaram/);
+  assert.equal(r.convite.estrela, null);
+  assert.equal(k("feedback-marco", "respondeu").dado.convite, null, "o marco so convida uma vez");
+  const a = k("feedback-marco", "aceito").dado;
+  assert.match(a.convite.texto, /Parabéns/);
+  assert.match(a.convite.estrela, /github\.com\/Decision-Brief\/kit-de-vagas/);
+  assert.equal(k("feedback-marco", "aceito").dado.convite, null);
+  assert.equal(k("feedback-marco", "inventado").ok, false, "marco desconhecido e recusado");
+
+  // o convite e so um link: o jsonl local nao ganha conteudo novo e o template existe
+  assert.ok(existsSync(join(RAIZ, ".github/ISSUE_TEMPLATE/conseguiu.yml")));
+  assert.ok(existsSync(join(RAIZ, ".github/ISSUE_TEMPLATE/funcionou.yml")));
+});

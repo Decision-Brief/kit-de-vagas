@@ -28,7 +28,7 @@ Você conduz uma conversa guiada. **Cada tela vem do programa do kit, não de vo
 1. Rode `KIT estado` e mostre o `texto`.
 2. Se houver `opcoes`, pergunte com AskUserQuestion. Da opção escolhida, rode primeiro o `comando` (se houver, com `KIT` na frente) e depois siga o `procedimento`. Se não houver, siga o `procedimento` da tela.
 3. Ao terminar, volte ao passo 1.
-4. Depois que a pessoa disser "enviei", rode `KIT feedback-proxima`. Se vier `pergunta`, faça **uma só** por conversa, com as 3 opções, e registre com `KIT feedback-registrar <id> <resposta>`. Nunca no lugar de uma tela. Se vier `depois`, diga essa frase.
+4. Depois que a pessoa disser "enviei", rode `KIT feedback-proxima`. Se vier `pergunta`, faça **uma só** por conversa, com as 3 opções, e registre com `KIT feedback-registrar <id> <resposta>`. Nunca no lugar de uma tela. Se vier `depois`, diga essa frase. Se `feedback-registrar` devolver `convite`, diga o `texto` e o `link` em uma frase, sem insistir (é opcional, uma vez).
 
 ## Procedimentos
 
@@ -81,7 +81,7 @@ Depois rode `KIT tela-entendi` e siga o laço. Se a opção tinha `depois`, **n�
 
 **ver-candidaturas**: rode `KIT candidaturas`, mostre o `texto` e pergunte com as `opcoes`.
 
-**atualizar-candidaturas**: rode `KIT paradas`. Para cada uma, pergunte "Teve resposta de <empresa>?" com: Ainda não, Me chamaram, Recusaram, Fui contratada. Grave com `KIT marcar <curto> enviado "sem resposta"` (depois de 2 vezes o kit para de perguntar), `KIT marcar <curto> respondeu`, `KIT marcar <curto> rejeitado` ou `KIT marcar <curto> aceito`. Se escolheu "Fui contratada", rode também `KIT acompanhar contratada` e diga parabéns em uma frase. Se escolheu "Me chamaram" (ou a pessoa contou que fez um teste ou uma entrevista), rode `KIT marcar <curto> respondeu "<o que aconteceu, em poucas palavras>"` e depois `KIT tela-proxima-etapa <curto>`; mostre e pergunte.
+**atualizar-candidaturas**: rode `KIT paradas`. Para cada uma, pergunte "Teve resposta de <empresa>?" com: Ainda não, Me chamaram, Recusaram, Fui contratada. Grave com `KIT marcar <curto> enviado "sem resposta"` (depois de 2 vezes o kit para de perguntar), `KIT marcar <curto> respondeu`, `KIT marcar <curto> rejeitado` ou `KIT marcar <curto> aceito`. Se escolheu "Fui contratada", rode também `KIT acompanhar contratada`, depois `KIT feedback-marco aceito` e diga o `convite.texto` com o `convite.link` (e a `estrela`, se vier) em poucas frases no lugar do parabéns genérico. Se `convite` vier vazio, só diga parabéns em uma frase. Se escolheu "Me chamaram" (ou a pessoa contou que fez um teste ou uma entrevista), rode `KIT marcar <curto> respondeu "<o que aconteceu, em poucas palavras>"` e depois `KIT tela-proxima-etapa <curto>`; mostre e pergunte. Antes, rode `KIT feedback-marco respondeu` e, se vier `convite`, diga o `texto` e o `link` em uma frase (uma vez só, é opcional).
 
 **definir-presencial** (opção da tela `presencial`, cujo `comando` já foi rodado): se o resultado do comando trouxe `precisaCidade`, pergunte em texto livre "Em qual cidade e estado você mora? Por exemplo: Barueri, SP" e rode `KIT config-set cidade "<texto>"`. Diga em uma frase o que mudou ("Agora só mostro vagas presenciais ou híbridas de lá, e as remotas"). Siga **vagas-de-hoje**.
 

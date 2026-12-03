@@ -14,7 +14,7 @@ import {
 } from "./lib/acompanhar.mjs";
 import { lerPdf } from "./lib/pdf.mjs";
 import {
-  abrirLista, estado, feedbackProxima, feedbackRegistrar, telaCandidaturas, telaComparar, telaEntendi, telaFatosLote, telaAfirmativas, telaIngles, telaPresencial, telaProximaEtapa, telaSoOlhar, telaVaga,
+  abrirLista, estado, feedbackMarco, feedbackProxima, feedbackRegistrar, telaCandidaturas, telaComparar, telaEntendi, telaFatosLote, telaAfirmativas, telaIngles, telaPresencial, telaProximaEtapa, telaSoOlhar, telaVaga,
 } from "./lib/telas.mjs";
 
 const [cmd, ...args] = process.argv.slice(2);
@@ -259,6 +259,9 @@ const COMANDOS = {
 
   async "feedback-proxima"() {
     saida(await feedbackProxima());
+  },
+  async "feedback-marco"() {
+    saida(await feedbackMarco(args[0]));
   },
   async "feedback-registrar"() {
     saida(await feedbackRegistrar(args[0], args[1]));

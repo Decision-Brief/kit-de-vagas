@@ -1,64 +1,10 @@
 # Kit de Vagas para Tecnologia
 
-Acha vagas de tecnologia, avalia cada uma contra o seu perfil e monta o currículo sob medida. Roda no seu Claude Code, em português, e **nunca envia nada por você**.
+Está perdendo tempo abrindo vaga que nem combina com você? O kit lê as vagas de tecnologia por você, mostra **as que valem o seu tempo** e monta o currículo sob medida para a que você escolher. Em português, de graça, e **nunca envia nada por você**: quem se candidata é você.
 
-Feito por Felipe Ribeiro, designer de produto e fundador do [Decision Brief](https://decision-brief.com?utm_source=kit-de-vagas&utm_medium=github&utm_campaign=descoberta), um produto que registra uma decisão por documento: a posição antes da evidência, de onde vem cada dado, o que falta, quem responde e quando revisar. Dá para usar também nas decisões pessoais difíceis, como escolher entre duas ofertas. O kit é independente e gratuito, e a lista de vagas traz um bloco com essa apresentação.
+**O que você precisa:** uma conta do Claude com o **Claude Code** liberado (por exemplo, um plano pago do Claude). Um *plugin* é um complemento que você acrescenta ao Claude Code, como um aplicativo no celular. A IA que o kit usa é a do seu plano. Sem essa conta, ele não abre.
 
 > **Atenção: use o Claude Code, não o chat.** No app do Claude, é a aba **Code**. Ou o terminal. No chat comum o kit não funciona.
-
-## Novidades (versão 0.7.0)
-
-- **Página de candidaturas nova:** em vez de uma lista corrida, ela separa **Em andamento**, **Aguardando**, **Sem retorno**, **Recusadas** e **Preparadas**, e diz há quantos dias cada candidatura espera.
-- **Vagas da mesma empresa ficam juntas** numa linha que abre, e cada grupo mostra 10 de cada vez com "Ver mais".
-- Um **resumo calmo no topo** ("As empresas costumam levar semanas para responder"). Depois de 31 dias sem resposta, a candidatura vai para "Sem retorno". O prazo é ajustável.
-- **"Quer ajuda com a próxima etapa?"** aparece quando você conta que foi chamada para uma etapa. É uma pergunta opcional, com "Agora não".
-- O kit agora **ajuda em formulários e entrevistas**, só com o que você confirmou no seu perfil. Ele não responde provas de conhecimento ou de proficiência.
-- Na Gupy, o kit explica em uma frase que a vaga lê o perfil dela, e que o PDF serve para outras plataformas.
-
-Lista completa de todas as versões: [CHANGELOG](CHANGELOG.md). **Já instalou? [Veja como atualizar](#como-atualizar).**
-
-## O que ele faz
-
-1. **Pergunta se você já tem um currículo.** É opcional. Se tiver, ele lê o arquivo, entende o que você procura (área, nível, tecnologias) e a busca já sai do seu tamanho. Se não tiver, você só escolhe a área.
-2. **Mostra as vagas numa página no navegador**, com 5 vagas: nota, há quantos dias foi publicada (com aviso quando passa de 60 dias) e o botão **Abrir vaga**, que leva direto à página da empresa. Quem procura é um programa comum, sem IA. A página traz até 15 vagas a mais recolhidas em "Ver mais", avisa quando você já enviou outra vaga na mesma empresa e guarda as já enviadas, com a data, numa área recolhida. Uma vaga já enviada nunca volta à lista. Cada vaga tem os botões **Já enviei**, **Não é pra mim** e **Guardar**: as marcações ficam no seu navegador e um botão copia o resumo para você colar no Claude Code.
-3. **Você decide sozinha, ou pede uma comparação.** Na comparação, a IA lê cada vaga contra o seu currículo e diz qual combina mais, o que falta e se vale aplicar.
-4. **Monta o currículo e uma carta curta** para a vaga que você escolher. Se faltar informação (um número, o link do seu GitHub ou portfólio), ele pergunta. Os PDFs saem em 3 visuais para você comparar.
-5. **Você revisa e envia**, no site da empresa. O kit só guarda o status das suas candidaturas e avisa quando uma ficar parada.
-
-## A lista mostra só o que vale o seu tempo
-
-- **Vagas antigas ficam de fora.** Por padrão a vaga aparece até 30 dias depois de publicada; de 31 a 60 dias ela fica escondida, e depois de 60 também. Nada some em silêncio: a página diz quantas foram escondidas e por quê, e você pode abri-las.
-- **Presencial e híbrido só perto de você.** O kit pergunta uma vez se você aceita só remoto, a sua cidade, o seu estado ou qualquer lugar do Brasil. Vaga remota aparece sempre.
-- **Cada vaga mostra o modelo de trabalho.** Uma etiqueta diz se é Remoto, Híbrido ou Presencial, e outra avisa quando a vaga está em inglês ou pede inglês fluente.
-- **Vagas em inglês e vagas afirmativas: você decide.** Quando a lista tem vagas desse tipo, o kit pergunta uma vez se você quer vê-las ou escondê-las. Escondidas, ficam no fim da página, com o motivo.
-- **Cargos vizinhos ficam escondidos.** No design, por exemplo, UX Writer, Content Designer e UX Research. Você muda isso em "Ver ou ajustar meu perfil".
-- **Você vê o que já abriu e o que já enviou.** "Abrir vaga" registra "você abriu em dd/mm" na própria página.
-
-## O kit acompanha você depois do envio
-
-- **Ao voltar**, se você viu vagas e não marcou nada, o kit pergunta se enviou alguma e quais. Depois de 7 dias de uma candidatura, pergunta se teve resposta (no máximo 2 vezes por vaga).
-- **Vaga da Gupy:** a Gupy usa o perfil que você preenche nela, não o PDF. O kit pergunta uma vez se o perfil está atualizado e, se não, entrega um bloco por vez para você copiar (experiências, habilidades, "Apresente-se"). Ele não entra na sua conta nem preenche nada.
-- **A cada 30 dias**, pergunta se seu currículo e seu portfólio estão atualizados, até você dizer que foi contratada. O kit só pergunta quando você o abre.
-
-## A regra que não muda
-
-Só entra no currículo o que **você confirmou**. Antes de montar o PDF, o kit mostra todos os fatos que leu do seu currículo numa tela só, e você responde "Todos certos", "Corrigir um" ou "Mais tarde". Um número que não está num fato confirmado trava a geração do pacote. Se você não souber medir um resultado, ele fica sem número: o kit nunca inventa.
-
-## O currículo
-
-PDF de coluna única, texto de verdade, fontes comuns, sem foto, ícones, CPF nem endereço. É o formato que os guias de triagem automática e o checklist da própria Gupy recomendam. Os 3 visuais (Clássico, Moderno e Compacto) só mudam a tipografia e o espaço. O Moderno abre sozinho.
-
-## Em quais computadores funciona
-
-Testado no **Mac**. Em Windows e Linux deve funcionar (o kit usa só o Node.js e abre a lista no navegador padrão), mas ainda não foi testado. A lista de vagas é uma página comum e abre em qualquer navegador.
-
-**O jeito mais seguro de dar o currículo, em qualquer computador:** abra o seu PDF, copie todo o texto e cole na conversa. Passar o caminho de um PDF só funciona sem instalar nada no Mac. Em outros sistemas, o kit pede para você colar o texto. Se você usa Windows ou Linux e algo falhar, abra uma issue neste repositório.
-
-## Requisitos
-
-- Claude Code 2.1.328 ou mais novo
-- Node.js 18 ou mais novo (o kit usa só o que já vem nele, não instala nada)
-- Google Chrome, Chromium ou Edge para gerar o PDF. Sem eles, o kit entrega o currículo em HTML para você salvar como PDF pelo navegador
 
 ## Instalar
 
@@ -82,7 +28,7 @@ Testado no **Mac**. Em Windows e Linux deve funcionar (o kit usa só o Node.js e
 
 5. Vá para a aba **Code**, escolha uma pasta, clique em **Confiar no espaço de trabalho** e digite `/vagas:inicio`.
 
-**No terminal (Claude Code):** cole **um comando de cada vez**, esperando cada um terminar:
+**No terminal** (a janela onde você digita comandos; no VS Code, menu **Terminal > Novo Terminal**) **com o Claude Code aberto:** cole **um comando de cada vez**, esperando cada um terminar:
 
 ```
 /plugin marketplace add Decision-Brief/kit-de-vagas
@@ -96,7 +42,26 @@ Testado no **Mac**. Em Windows e Linux deve funcionar (o kit usa só o Node.js e
 /vagas:inicio
 ```
 
-A primeira execução leva uns 10 minutos (montar o perfil). Depois, `/vagas:inicio` abre um menu com 4 opções.
+**A primeira vez leva uns 10 minutos**, porque o kit monta o seu perfil. Depois, `/vagas:inicio` abre um menu com 4 opções.
+
+Deu certo? Uma [estrela no GitHub](https://github.com/Decision-Brief/kit-de-vagas) ajuda outras pessoas a achar o kit. Travou? [Conte aqui](https://github.com/Decision-Brief/kit-de-vagas/issues/new?template=funcionou.yml) (é público: sem nome nem dados pessoais).
+
+## O que ele faz, em 5 passos
+
+1. **Pergunta se você já tem um currículo** (é opcional). Se tiver, ele lê e já busca no seu tamanho: área, nível e tecnologias.
+2. **Mostra as vagas numa página no navegador.** Cada vaga tem nota, há quantos dias foi publicada e um botão **Abrir vaga** que leva direto à página da empresa. Quem procura é um programa comum, sem IA.
+3. **Você decide sozinha, ou pede uma comparação.** Na comparação, a IA lê cada vaga contra o seu currículo e diz qual combina mais, o que falta e se vale aplicar.
+4. **Monta o currículo e uma carta curta** para a vaga que você escolher, em PDF. Se faltar uma informação, ele pergunta.
+5. **Você revisa e envia**, no site da empresa. O kit só guarda o status de cada candidatura e avisa quando uma ficar parada.
+
+**A regra que não muda:** só entra no currículo o que **você confirmou**. Antes de montar o PDF, o kit mostra os fatos que leu do seu currículo numa tela só, e você responde "Todos certos", "Corrigir um" ou "Mais tarde" (como conferir um cadastro antes de enviar). Se você não souber medir um resultado, ele fica sem número. O kit nunca inventa.
+
+## Novidades (versão 0.8.0)
+
+- **Contar como foi ficou mais fácil.** Quando você responde uma pergunta do kit, ou conta que foi chamada para uma etapa ou que conseguiu a vaga, ele mostra um link opcional para você contar em um minuto no GitHub. Nada é enviado sozinho.
+- **Este README ficou mais curto:** a instalação vem primeiro, e o resto fica em seções que você abre se quiser.
+
+Todas as versões: [CHANGELOG](CHANGELOG.md). **Já instalou? [Veja como atualizar](#como-atualizar).**
 
 ## Como atualizar
 
@@ -117,38 +82,93 @@ claude plugin update vagas@kit-de-vagas
 
 Seus dados (perfil, vagas, candidaturas) ficam em `~/kit-de-vagas` e **não mudam** na atualização.
 
-## Onde ficam os seus dados
+## Quer saber mais?
 
-Tudo fica numa pasta no seu computador: `~/kit-de-vagas` (perfil, vagas lidas, a página `vagas-de-hoje.html`, pacotes, respostas de opinião). As marcações que você faz na página ("Já enviei" e outras) ficam só no navegador, e o resumo que você cola no Claude Code é o único jeito de elas chegarem ao kit. Para usar outra pasta, defina `KIT_VAGAS_HOME`. O kit **não guarda nada fora do seu computador** e o Decision Brief não recebe o seu currículo, as vagas nem o seu nome.
-
-## Para onde o kit faz pedidos de rede
-
-Só para ler páginas públicas de vagas: `boards-api.greenhouse.io`, `api.lever.co`, `api.eu.lever.co`, `api.ashbyhq.com`, `apply.workable.com`, `remotive.com`, `remoteok.com`, `weworkremotely.com` e `portal.gupy.io`. A lista também está declarada em `.claude-plugin/plugin.json`.
-
-## Sobre a Gupy
-
-A Gupy vem **ligada**, porque é onde está a maior parte das vagas do Brasil. Ela não tem uma API pública documentada para candidatos: o kit lê a rota que o próprio site dela usa, que pode mudar sem aviso. Os Termos de Uso do candidato da Gupy restringem a cópia automatizada de vagas. Você decide se quer usar. Para desligar: peça no menu "Ver ou ajustar meu perfil", ou rode `node scripts/kit.mjs config-set gupy nao` na pasta do kit.
-
-## O que o kit não faz
+<details>
+<summary><b>O que o kit não faz</b></summary>
 
 - Não envia candidatura, e-mail nem mensagem.
 - Não usa o LinkedIn e não entra em nenhuma conta sua.
 - Não inventa experiência, número ou empresa.
 - Não vê todas as vagas do mercado: só as das empresas da lista e das fontes acima. Você pode acrescentar uma empresa colando o link da página de vagas dela.
 
-## Como ele evita que a IA improvise
+</details>
+
+<details>
+<summary><b>A lista mostra só o que vale o seu tempo</b></summary>
+
+- **Vagas antigas ficam de fora.** Por padrão a vaga aparece até 30 dias depois de publicada; de 31 a 60 dias ela fica escondida, e depois de 60 também. Nada some em silêncio: a página diz quantas foram escondidas e por quê, e você pode abri-las.
+- **Presencial e híbrido só perto de você.** O kit pergunta uma vez se você aceita só remoto, a sua cidade, o seu estado ou qualquer lugar do Brasil. Vaga remota aparece sempre.
+- **Cada vaga mostra o modelo de trabalho.** Uma etiqueta diz se é Remoto, Híbrido ou Presencial, e outra avisa quando a vaga está em inglês ou pede inglês fluente.
+- **Vagas em inglês e vagas afirmativas: você decide.** Quando a lista tem vagas desse tipo, o kit pergunta uma vez se você quer vê-las ou escondê-las. Escondidas, ficam no fim da página, com o motivo.
+- **Cargos vizinhos ficam escondidos.** No design, por exemplo, UX Writer, Content Designer e UX Research. Você muda isso em "Ver ou ajustar meu perfil".
+- **Você vê o que já abriu e o que já enviou.** "Abrir vaga" registra "você abriu em dd/mm" na própria página.
+
+</details>
+
+<details>
+<summary><b>O kit acompanha você depois do envio</b></summary>
+
+- **Ao voltar**, se você viu vagas e não marcou nada, o kit pergunta se enviou alguma e quais. Depois de 7 dias de uma candidatura, pergunta se teve resposta (no máximo 2 vezes por vaga).
+- **Vaga da Gupy:** a Gupy usa o perfil que você preenche nela, não o PDF. O kit pergunta uma vez se o perfil está atualizado e, se não, entrega um bloco por vez para você copiar (experiências, habilidades, "Apresente-se"). Ele não entra na sua conta nem preenche nada.
+- **A cada 30 dias**, pergunta se seu currículo e seu portfólio estão atualizados, até você dizer que foi contratada. O kit só pergunta quando você o abre.
+
+</details>
+
+<details>
+<summary><b>O currículo</b></summary>
+
+PDF de coluna única, texto de verdade, fontes comuns, sem foto, ícones, CPF nem endereço. É o formato que os guias de triagem automática e o checklist da própria Gupy recomendam. Os 3 visuais (Clássico, Moderno e Compacto) só mudam a tipografia e o espaço. O Moderno abre sozinho.
+
+</details>
+
+<details>
+<summary><b>Requisitos e computadores que funcionam</b></summary>
+
+- Claude Code 2.1.328 ou mais novo
+- Node.js 18 ou mais novo (o kit usa só o que já vem nele, não instala nada)
+- Google Chrome, Chromium ou Edge para gerar o PDF. Sem eles, o kit entrega o currículo em HTML para você salvar como PDF pelo navegador
+
+Testado no **Mac**. Em Windows e Linux deve funcionar (o kit usa só o Node.js e abre a lista no navegador padrão), mas ainda não foi testado. A lista de vagas é uma página comum e abre em qualquer navegador.
+
+**O jeito mais seguro de dar o currículo, em qualquer computador:** abra o seu PDF, copie todo o texto e cole na conversa. Passar o caminho de um PDF só funciona sem instalar nada no Mac. Em outros sistemas, o kit pede para você colar o texto. Se você usa Windows ou Linux e algo falhar, abra uma issue neste repositório.
+
+</details>
+
+<details>
+<summary><b>Onde ficam os seus dados e para onde o kit faz pedidos</b></summary>
+
+Tudo fica numa pasta no seu computador: `~/kit-de-vagas` (perfil, vagas lidas, a página `vagas-de-hoje.html`, pacotes, respostas de opinião). As marcações que você faz na página ("Já enviei" e outras) ficam só no navegador, e o resumo que você cola no Claude Code é o único jeito de elas chegarem ao kit. Para usar outra pasta, defina `KIT_VAGAS_HOME`. O kit **não guarda nada fora do seu computador** e o Decision Brief não recebe o seu currículo, as vagas nem o seu nome.
+
+Só para ler páginas públicas de vagas: `boards-api.greenhouse.io`, `api.lever.co`, `api.eu.lever.co`, `api.ashbyhq.com`, `apply.workable.com`, `remotive.com`, `remoteok.com`, `weworkremotely.com` e `portal.gupy.io`. A lista também está declarada em `.claude-plugin/plugin.json`.
+
+</details>
+
+<details>
+<summary><b>Sobre a Gupy</b></summary>
+
+A Gupy vem **ligada**, porque é onde está a maior parte das vagas do Brasil. Ela não tem uma API pública documentada para candidatos: o kit lê a rota que o próprio site dela usa, que pode mudar sem aviso. Os Termos de Uso do candidato da Gupy restringem a cópia automatizada de vagas. Você decide se quer usar. Para desligar: peça no menu "Ver ou ajustar meu perfil", ou rode `node scripts/kit.mjs config-set gupy nao` na pasta do kit.
+
+</details>
+
+<details>
+<summary><b>Como ele evita que a IA improvise</b></summary>
 
 Cada tela sai de um programa, não da IA, e a lista de vagas é uma página gerada pelo programa, então o link de cada vaga aparece sempre. A IA só apresenta o texto e faz a pergunta com as opções que o programa deu. A leitura de cada vaga roda num subagente que não tem permissão para usar nenhuma ferramenta, porque o texto de uma vaga vem de terceiros e pode conter instruções escondidas. A resposta dele é aceita só num formato fixo, com tamanho limitado e sem links.
 
 Isso reduz o desvio, mas não o elimina: uma instrução em texto é um pedido, não uma garantia. As garantias fortes são as do programa.
 
+</details>
+
 ## Funcionou para você?
 
-Se o kit funcionou (ou não), [conte em um minuto](https://github.com/Decision-Brief/kit-de-vagas/issues/new?template=funcionou.yml). A conversa é pública, então não escreva dados pessoais. Isso também ajuda a saber se roda em Windows e Linux.
+Se o kit funcionou (ou não), [conte em um minuto](https://github.com/Decision-Brief/kit-de-vagas/issues/new?template=funcionou.yml). Se você conseguiu uma entrevista ou uma vaga, [conte aqui](https://github.com/Decision-Brief/kit-de-vagas/issues/new?template=conseguiu.yml): seu caso pode ajudar outras pessoas. A conversa é pública, então não escreva dados pessoais. Isso também ajuda a saber se roda em Windows e Linux.
 
-## Opinião
+O kit também faz perguntas curtas, sempre com a opção de pular (por exemplo: "O currículo ficou fiel ao que você viveu?"). As respostas ficam **só no seu computador** (`feedback.jsonl`). Nada é enviado. O link para contar no GitHub é sempre opcional e só abre se você clicar.
 
-Depois que você envia uma candidatura, o kit faz uma pergunta curta ("O currículo ficou fiel ao que você viveu?"), sempre com a opção de pular. As respostas ficam **só no seu computador** (`feedback.jsonl`). Nada é enviado.
+## Quem fez
+
+Feito por Felipe Ribeiro, designer de produto e fundador do [Decision Brief](https://decision-brief.com?utm_source=kit-de-vagas&utm_medium=github&utm_campaign=descoberta), um produto que registra uma decisão por documento: a posição antes da evidência, de onde vem cada dado, o que falta, quem responde e quando revisar. Dá para usar também nas decisões pessoais difíceis, como escolher entre duas ofertas. O kit é independente e gratuito, e a lista de vagas traz um bloco com essa apresentação.
 
 ## Termos de uso
 
